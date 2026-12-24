@@ -337,6 +337,10 @@ sharper measurement and better decision rules, not as a route to an edge.
       sideways scrolling from 320px, 12px text floor and readable captions, a
       section bar, next-draw tickets in their own card, trend lines from the 10th
       scored draw, reduced motion, `tests/test_dashboard.py`.
+- [x] 34. **Bet against chance** — `src/ml/evalue.py`, `run.py evalue` and a
+      dashboard card: each predictor bets on itself before every draw against a
+      random ticket and against the ceiling, so its record can be read after
+      every draw. The bar rises with every bet opened.
 
 **Suggested order:** 18 → 14 → 20 → 21 (better metric, then a reference line,
 then a provably better decision rule, then better estimation), with 15 and 12

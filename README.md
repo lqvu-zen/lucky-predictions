@@ -105,6 +105,7 @@ lucky-predictions/
 │       ├── sampler.py       # empirical position sampler
 │       ├── proper.py        # log-loss / Brier scoring of the grid
 │       ├── ceiling.py       # best possible score + noise bands + p-values
+│       ├── evalue.py        # bets on each predictor against chance, draw by draw
 │       ├── optimal.py       # provably optimal ticket from a grid (DP)
 │       ├── residual.py      # observed grid vs theory, as a test
 │       ├── independence.py  # does one draw predict the next?
@@ -168,6 +169,7 @@ uv run python run.py ml-backtest-clf   power_655 --kind all
 uv run python run.py proper-score  power_655   # log-loss / Brier vs the entropy floor
 uv run python run.py ceiling       power_655   # best possible score, noise bands, p-values
 uv run python run.py residual      power_655   # does number K at position I match theory?
+uv run python run.py evalue        power_655   # would betting on a predictor make you rich?
 uv run python run.py independence  power_655   # does one draw predict the next?
 uv run python run.py overfit       power_655   # in-sample brilliance vs out-of-sample reality
 uv run python run.py ticket-ev     power_655   # what one line is actually worth
@@ -229,12 +231,22 @@ you count the 14 tries: corrected, it is **0.34**. Test enough candidates and on
 always looks gifted. These figures are from 2026-12-24 and move with every draw;
 `run.py ceiling` prints the current ones.
 
+Those p-values are corrected for the number of predictors, not for being read
+again after every draw. `run.py evalue` covers that: each predictor starts with
+1 unit and bets on itself before every draw, once against a random ticket and
+once against the ceiling. It is a statistical test, not money. Without skill, the
+chance of a predictor's wealth ever reaching 20 is at most 5%, however often you
+look, and the bar is multiplied by the number of bets opened so that this holds
+for all of them together, per game and per line. Knowing the fixed position law
+can be enough to grow against a random ticket; only growth against the ceiling
+would be a discovery.
+
 Because k/6 is so noisy (six positions, mostly missed), models are also graded by
 **log-loss and Brier score** on the whole predicted distribution — a proper
 scoring rule that separates models with far less data. Nothing beats the entropy
 floor of the true draw law.
 
-Tests live in `tests/` (97 of them, pytest). They cover the fragile parts —
+Tests live in `tests/` (113 of them, pytest). They cover the fragile parts —
 HTML parsing, the draw schedule, scoring math, ticket validity — and the
 statistics: that the optimal-ticket DP matches brute force, that the
 independence test catches a *planted* dependency, and that overfitting shrinks as

@@ -30,6 +30,7 @@ uv run python run.py ml-backtest-clf power_655 --kind all   # logreg / hgb / mlp
 uv run python run.py proper-score power_655           # log-loss/Brier of the position grid
 uv run python run.py ceiling power_655                # best possible score + noise band + p-values
 uv run python run.py residual power_655               # does number K at position I match theory?
+uv run python run.py evalue power_655                 # bet on each predictor against chance, safe to re-read
 uv run python run.py ticket-ev power_655              # expected value of one line, by prize tier
 uv run python run.py overfit power_655                # GA ticket: in-sample vs out-of-sample
 uv run python run.py independence power_655           # does one draw predict the next?
@@ -56,6 +57,7 @@ Data flows one direction:
 - **`src/ml/decode.py`** — how models turn output into a ticket: regression means + out-of-fold residuals → a per-position distribution → `optimal.optimal_ticket` (the *mode*, which the k/6 score rewards, not the rounded mean). Also `law_pos_score` (a ticket's expected k/6 under the exact law — the noise-free yardstick shown as "Expected" on the dashboard) and the position-aware `consensus_ticket`.
 - **`src/ml/perpos.py`** — per-position classifiers (`logreg`/`hgb`/`mlp` → `perpos-clf`/`perpos-hgb`/`perpos-mlp`), settings chosen by CV log-loss.
 - **`src/ml/ledger.py` + `score.py`** — the predict→score loop: predictions are logged to `predictions/ledger.jsonl` before a draw, then `score_pending` matches them to real results (hits), and `rebuild_scorecard` writes `predictions/scorecard.json` for the dashboard.
+- **`src/ml/evalue.py`** — `summary` bets a starting unit on each predictor's current record against a random ticket and against the ceiling; the bar (20 times the bets opened) holds however often it is read.
 - **`src/dashboard.py`** — renders a self-contained HTML dashboard (number heatmap, number×position map, model scorecard).
 
 ### Data model

@@ -41,6 +41,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **ST-05** No predictor is reported as a discovery unless it beats what the position law allows after the multiple-comparison correction; beating a random ticket is stated separately. | W CLI | `tests/test_ceiling.py::test_a_stored_score_keeps_its_tie_with_an_equal_simulated_score`, `tests/test_ceiling.py::test_a_scorecard_stored_before_the_fix_keeps_its_tie`, `tests/test_ceiling.py::test_a_player_of_the_laws_best_ticket_is_not_reported_as_a_discovery`, `tests/test_ceiling.py::test_a_planted_predictor_that_beats_the_law_is_reported`, `tests/test_ceiling.py::test_one_lucky_score_among_many_predictors_is_not_a_discovery`, `tests/test_ceiling.py::test_the_verdict_follows_the_data`, `tests/test_ceiling.py::test_any_significant_always_agrees_with_the_random_ticket_p_it_is_shown_beside`, `tests/test_residual.py::test_binom_tail_and_sidak_maths`, `tests/test_ceiling.py::test_the_dashboard_card_states_both_comparisons_and_claims_nothing_of_its_own` (the card is guarded in its template only) |
 | **ST-06** Draws are tested for dependence on earlier draws, and a planted one is caught. | W CLI | `tests/test_independence.py::test_detects_a_planted_dependency` |
 | **ST-07** A ticket fitted to past draws is shown to fail on unseen ones. | W CLI | `tests/test_genetic.py::test_overfitting_shrinks_as_training_data_grows` |
+| **ST-08** Each predictor's current record is bet against a random ticket and against the ceiling, checked after every draw; the bar rises with every bet opened, only crossing the ceiling line is called a discovery to investigate, and beating a random ticket is stated as not an edge. | W CLI | `tests/test_evalue.py::test_wealth_follows_a_hand_worked_example`, `tests/test_evalue.py::test_a_later_draw_never_changes_earlier_wealth`, `tests/test_evalue.py::test_a_skill_free_predictor_rarely_reaches_20_even_when_checked_after_every_draw`, `tests/test_evalue.py::test_the_laws_best_ticket_is_not_caught_by_the_ceiling_line`, `tests/test_evalue.py::test_a_planted_cheat_is_caught`, `tests/test_evalue.py::test_knowing_only_the_position_law_is_never_called_a_discovery`, `tests/test_evalue.py::test_a_wealth_just_under_the_bar_is_not_rounded_up`, `tests/test_evalue.py::test_every_bet_ever_opened_raises_the_bar`, `tests/test_evalue.py::test_older_and_after_draw_tickets_place_no_bet`, `tests/test_evalue.py::test_no_scored_draw_gives_an_empty_table_and_says_so`, `tests/test_evalue.py::test_the_verdict_follows_the_data_and_the_command_prints_it`, `tests/test_evalue.py::test_the_card_shows_both_lines_and_takes_its_conclusion_from_the_data`, `tests/test_evalue.py::test_lone_predictors_on_the_random_line_are_not_explained_by_the_number_of_bets`, `tests/test_evalue.py::test_lone_predictors_on_the_ceiling_line_are_put_down_to_the_number_of_bets`, `tests/test_evalue.py::test_wealth_follows_the_draw_dates_not_the_order_of_the_lines` (the card is guarded in its template only) |
 
 ## 3. Tickets and scoring
 
@@ -61,7 +62,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **PA-02** A failing analysis drops its card without breaking the page. | W | **untested** |
 | **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | **untested** |
 | **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
-| **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | **untested** |
+| **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | `tests/test_evalue.py::test_it_runs_without_the_ml_extra` (the betting summary only) |
 | **PA-06** The daily run's pull succeeds, and keeps the edit, when a tracked file has an uncommitted change. | A | `tests/test_daily_bat.py::test_pull_succeeds_with_an_uncommitted_tracked_edit` (the pull command only) |
 | **PA-07** The page never scrolls sideways from 320px up; wide tables scroll inside their card. | W | **untested** |
 | **PA-08** Text is at least 12px and secondary text reaches 4.5:1 contrast. | W | `tests/test_dashboard.py::test_no_text_is_smaller_than_12px`, `tests/test_dashboard.py::test_secondary_text_is_readable_on_a_card` |
@@ -83,5 +84,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, TK-05, PA-02, PA-03, PA-04, PA-05, PA-07, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, TK-02, TK-03, TK-04, TK-06, PA-01, PA-06.
+- **Untested:** DA-02, TK-05, PA-02, PA-03, PA-04, PA-07, PA-09.
+- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, TK-02, TK-03, TK-04, TK-06, PA-01, PA-05, PA-06.

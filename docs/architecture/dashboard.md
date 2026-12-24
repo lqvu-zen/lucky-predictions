@@ -13,6 +13,7 @@ The single self-contained HTML page: a Python payload per game, injected into a 
 - **The build never needs the `ml` extra to succeed.** Optional imports are wrapped.
 - **A logged ticket is shown, never recomputed.** When the scorecard's `next_prediction` is for the next draw, [`_product_payload`](../../src/dashboard.py) takes the for-fun lines and the position map's model pick from its `by_model` tickets; a line with nothing logged for that draw is computed.
 - **`models` holds the current algorithms only.** The leaderboard, the real profit and loss and, through [`with_observed`](../../src/ml/ceiling.py), the ceiling card read it. `older` is optional: a scorecard stored before it existed lacks the key, and the older table and the sentences about versions then stay out.
+- **The betting card reads the scored lines, not `models`.** It takes them through [`summary`](../../src/ml/evalue.py).
 
 ## Recipe
 
@@ -28,6 +29,7 @@ To add a card:
 
 - **A failing analysis disappears silently.** The wrappers such as [`_ceiling_summary`](../../src/dashboard.py) return nothing on any error, so a missing card means: run that module's own command to see the traceback.
 - **The ceiling card's conclusions come from the data.** It prints the `verdict` and `band_note` sentences of [`with_observed`](../../src/ml/ceiling.py); a claim typed into the template goes false when the scores move.
+- **The betting card's conclusions come from the data too.** It prints the `verdict` and `lone_note` of [`summary`](../../src/ml/evalue.py).
 - **The template is a raw string with `__DATA__`-style placeholders**, not an f-string; JavaScript braces stay single.
 - **A hidden tab's chart is not drawn until the tab is opened.**
 - **Never put `overflow-x:hidden` on `body` or `.wrap`.** It hides a layout that is too wide instead of fixing it, and can break the sticky section bar.

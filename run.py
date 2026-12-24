@@ -156,6 +156,11 @@ def cmd_ceiling(args) -> None:
         args.product, ceiling.simulate(args.product, n_draws=args.draws))))
 
 
+def cmd_evalue(args) -> None:
+    from ml import evalue
+    print(evalue.format_report(evalue.summary(args.product)))
+
+
 def cmd_optimal(args) -> None:
     from ml import optimal
     print(optimal.format_compare(optimal.compare(args.product)))
@@ -539,6 +544,11 @@ def main() -> None:
     pceil.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
     pceil.add_argument("--draws", type=int, default=130)
     pceil.set_defaults(func=cmd_ceiling)
+
+    peval = sub.add_parser("evalue",
+                           help="bet on each predictor against chance, checked after every draw")
+    peval.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
+    peval.set_defaults(func=cmd_evalue)
 
     popt = sub.add_parser("optimal-ticket",
                           help="greedy vs provably-optimal ticket from a grid")

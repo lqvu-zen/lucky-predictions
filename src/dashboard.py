@@ -73,6 +73,14 @@ def _ceiling_summary(name: str):
     except Exception:  # noqa: BLE001
         return None
 
+
+def _evalue_summary(name: str):
+    try:
+        from ml.evalue import summary
+        return summary(name)
+    except Exception:  # noqa: BLE001
+        return None
+
 try:
     from ml.score import load_scorecard
 except Exception:  # ml package optional
@@ -144,6 +152,7 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
         "jackpot": jackpot.summary(name),
         "proper": _proper_summary(name),
         "ceiling": _ceiling_summary(name),
+        "evalue": _evalue_summary(name),
         "residual": _residual_summary(name),
         "ev": ticket_ev.summary(name),
         "overfit": _overfit_summary(name),
@@ -321,6 +330,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   .htab td{padding:4px 6px; border-bottom:1px solid var(--line)}
   .htab td:first-child{color:var(--muted); white-space:nowrap}
   .sc{font-family:"Space Grotesk"; font-weight:700}
+  .betname{min-width:16ch; max-width:32ch; overflow-wrap:anywhere}
 
   /* lists */
   table{width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums}
@@ -810,6 +820,36 @@ keys.forEach((k,idx)=>{
       </div>`;
   }
 
+  let betCard = '';
+  if(d.evalue){
+    const E = d.evalue;
+    const wealth = x => x>9999 ? 'over&nbsp;9,999' : (x<0.01 ? '&lt;0.01' : x.toFixed(2));
+    const tone = {'not shown':'var(--faint)', 'above the ceiling: check':'var(--gold)'};
+    const betRows = E.rows.map(r=>`<tr>
+      <td><div class="betname">${r.model}</div></td><td>${r.scored}</td>
+      <td style="color:var(--muted)">${wealth(r.random_now)}</td><td>${wealth(r.random_peak)}</td>
+      <td style="color:var(--muted)">${wealth(r.ceiling_now)}</td><td>${wealth(r.ceiling_peak)}</td>
+      <td style="color:${tone[r.result]||'var(--ink)'}">${r.result}</td></tr>`).join('');
+    betCard = `
+      <div class="card col12">
+        <h3><span class="ic" style="background:var(--violet)"></span>If you bet on each predictor, would you get rich?</h3>
+        ${betRows ? `<div class="kpis">
+          <div class="kpi"><div class="l">Bar for one predictor</div><div class="n">${E.single_bar}</div></div>
+          <div class="kpi"><div class="l">Bets opened</div><div class="n">${E.bets}</div></div>
+          <div class="kpi"><div class="l">Bar for all of them</div><div class="n">${E.bar}</div></div>
+        </div>
+        <table class="n2" style="margin-top:16px"><thead><tr><th>Predictor</th><th>Draws</th><th>vs random: now</th><th aria-label="vs random: highest">highest</th><th>vs ceiling: now</th><th aria-label="vs ceiling: highest">highest</th><th>Result</th></tr></thead><tbody>${betRows}</tbody></table>` : ''}
+        <div class="note">${E.verdict} ${E.lone_note}</div>
+        <div class="note">
+          Each predictor starts with 1 unit and bets on itself before every draw. This is a statistical test,
+          not money and not a way to play. Without skill the chance of ever reaching ${E.single_bar} is at most 5%,
+          however often you look.${E.bets ? ` With ${E.bets} bets opened the bar is multiplied by their number,
+          so the 5% holds for all of them together, per game and per line.` : ''} The random line can be beaten by
+          knowing the fixed position law; only growth against the ceiling would be a real discovery.
+        </div>
+      </div>`;
+  }
+
   let overfitCard = '';
   if(d.overfit && (d.overfit.rows||[]).length){
     const O = d.overfit;
@@ -982,6 +1022,8 @@ keys.forEach((k,idx)=>{
       ${resCard}
 
       ${ceilCard}
+
+      ${betCard}
 
       ${indepCard}
 
