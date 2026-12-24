@@ -14,7 +14,7 @@ Out of scope for goals 2 and 3: editing or deleting past ledger entries, torch, 
 
 | # | Question | Default | Why | Confirm? |
 |---|---|---|---|---|
-| D1 | What happens to the 160 tickets with version `bf`? | Kept in the files, shown under their own label, left out of the live record | Those inspected were created after their draw; whether the backfill was deliberate is not known, and nothing is lost either way | default chosen by the project manager; the maintainer may change it before step 3 |
+| D1 | What happens to the 160 tickets with version `bf`? | Left out of every score on the page and in the CLI, the older record included; their lines stay in the files | Those inspected were created after their draw, and the maintainer thinks the backfill was a mistake | no; the maintainer answered 2026-12-24 12:41: "chắc là nhầm" (probably a mistake) |
 | D2 | Does the leaderboard restart at the current algorithms? | Yes, with the older record beside it | Otherwise every improvement is diluted by old tickets under the same name | default chosen by the project manager; the maintainer may change it before step 3 |
 
 ## Who does what
@@ -71,15 +71,15 @@ _Added 2026-12-24 from the maintainer's decision (brainstorm on improving the al
 
 `rebuild_scorecard` in `src/ml/score.py` groups by model name only, and the `version` written by `_run_ml_loop` in `run.py` is a run timestamp. Models changed under the same names on 2026-09-29 (`cd98285`, mode decoding), so `chain-ridge` shows an expected score of 0.0518 while its next 6/55 ticket is worth 0.0645. Separately, 160 entries have version `bf`; those inspected target draws in July 2026 but were created on 2026-07-22, after those draws. They count like any other ticket, against the rule that a prediction is logged before its draw.
 
-New tickets carry an algorithm version. The leaderboard, trend, simulated net result and p-values use the current algorithm's tickets, with the older record shown apart (D2) and the `bf` tickets under their own label (D1). Past lines in `predictions/ledger.jsonl` and `predictions/scored.jsonl` are not edited; older tickets are told apart from what they already hold. Predictors whose method did not change on 2026-09-29 should not lose their record; check each one against that commit.
+New tickets carry an algorithm version. The leaderboard, trend, simulated net result and p-values use the current algorithm's tickets, with the older record shown apart (D2). The `bf` tickets count in neither (D1). Past lines in `predictions/ledger.jsonl` and `predictions/scored.jsonl` are not edited; older tickets are told apart from what they already hold. Predictors whose method did not change on 2026-09-29 should not lose their record; check each one against that commit.
 
 Behaviour map: TK-02 (A CLI), TK-03 (A CLI W), TK-04 (W).
 
 **Files:** `run.py`, `src/ml/ledger.py`, `src/ml/score.py`, `src/ml/ceiling.py`, `src/dashboard.py`, `tests/test_scoring.py`, `docs/BEHAVIOUR.md`, `docs/architecture/models-and-scoring.md`, `docs/architecture/dashboard.md`, possibly `README.md`.
-**Interfaces:** produces, for step 4, the scorecard's separation of the current algorithm's tickets from older and backfilled ones; the design names it.
+**Interfaces:** produces, for step 4, the scorecard's separation of the current algorithm's tickets from older ones, without the `bf` tickets; the design names it.
 **Needs** 2.
 **Escalate:** the ledger, scoring and the stored data formats.
-**Done when** tests on temporary files show that a new ticket is logged with its algorithm version and once per model and draw, that scoring keeps the version, and that existing lines keep their content apart from the `scored` flag; a test pins R2: tickets created after their draw and tickets of an older algorithm stay out of the current record; W shows the current record with the older one apart, and still renders when a predictor has no current scored draws; TK-02, TK-03 and TK-04 name their tests.
+**Done when** tests on temporary files show that a new ticket is logged with its algorithm version and once per model and draw, that scoring keeps the version, and that existing lines keep their content apart from the `scored` flag; a test pins R2: tickets of an older algorithm stay out of the current record, and `bf` tickets stay out of both records, the trend and the draw history; W shows the current record with the older one apart, and still renders when a predictor has no current scored draws; TK-02, TK-03 and TK-04 name their tests.
 
 ### 4 — Bet against chance
 
