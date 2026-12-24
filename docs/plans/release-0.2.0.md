@@ -200,7 +200,7 @@ Behaviour map: TK-06 gains the CLI surface.
 | --- | --- |
 | 1 Daily push with uncommitted edits | done 2026-12-24 (0266c59): `daily.bat` pulls with `--autostash`; test and PA-06 added; CI green; needs a human: check `logs/daily.log` after a run with an uncommitted edit |
 | 2 False "significant" on the ceiling card | done 2026-12-24 (c78be03 scoring, CLI and docs; c9bc530 the card): exact scores, random and law comparisons stated separately; 8 tests, ST-05 and an escape line; CI green; models as the board sets them, no mismatch |
-| 3 One track record per algorithm | — |
+| 3 One track record per algorithm | in progress (2026-12-24 14:44) |
 | 4 Bet against chance | — |
 | 5 Several lines at once | — |
 | 6 Two different for-fun tickets for one draw | done 2026-12-24 (28d635a): logged for-fun and model-pick tickets shown, "overdue" counts from the last draw; 5 test functions, TK-06 and an escape line; CI green; needs a human: look at the rendered for-fun card and map; follow-ups: "Most overdue" uses local time, the unlogged model pick and the daily report still recompute; models as the board sets them, no mismatch |
