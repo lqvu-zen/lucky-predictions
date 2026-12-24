@@ -24,14 +24,14 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 
 | Plan | What | File |
 |---|---|---|
-| none yet | open ideas are in `docs/ROADMAP.md` | |
+| 0.2.0 | A daily run that publishes. Step 1 (daily push with uncommitted edits) not started. Other ideas are in `docs/ROADMAP.md` | `docs/plans/release-0.2.0.md` |
 
 ## Where we are (2026-12-24)
 
 - The daily task crawls, scores and pushes; GitHub Pages redeploys on each push. No releases or tags.
 - 71 tests pass.
 - Draws on record: 6/55 up to 2026-12-22.
-- Landed: `6269ee9` adopted devflow (pushed 2026-12-24).
+- Landed: `6269ee9` adopted devflow (pushed 2026-12-24, tests green).
 
 ## Vu Le-Quang to do
 
@@ -47,4 +47,5 @@ None.
 
 ## Decision log
 
+- 2026-12-24 12:01: **Start a 0.2.0 plan with the `daily.bat` pull fix as step 1.** A refused pull could stop the daily site update.
 - 2026-12-24: **Adopted devflow.** Committed in the repository, no AI attribution, devflow-release and prune off for this project.
