@@ -173,11 +173,6 @@ def rebuild_scorecard() -> dict:
             consensus = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))
             n_models = len(voters)
 
-            # Rank the next-draw tickets by each predictor's track record:
-            # first by its best k/6, then by how many times it hit that
-            # best, then by mean score. Predictors with no scored history sort
-            # last. NOTE: this is presentation only — past position-accuracy
-            # carries no information about the next draw.
             def _rank(model_name: str):
                 st = models.get(model_name)
                 if not st:
