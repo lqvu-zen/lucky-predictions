@@ -11,6 +11,7 @@ The single self-contained HTML page: a Python payload per game, injected into a 
 - **The page works from disk.** All data is embedded; only Chart.js and fonts come from the network.
 - **A card renders only when its data is there.** The script checks each payload key before using it, because every analysis is best effort.
 - **The build never needs the `ml` extra to succeed.** Optional imports are wrapped.
+- **A logged ticket is shown, never recomputed.** When the scorecard's `next_prediction` is for the next draw, [`_product_payload`](../../src/dashboard.py) takes the for-fun lines and the position map's model pick from its `by_model` tickets; a line with nothing logged for that draw is computed.
 
 ## Recipe
 

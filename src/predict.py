@@ -15,6 +15,7 @@ Strategies:
 from __future__ import annotations
 
 import random
+from datetime import date
 
 from analyze import days_since_last, load_draws, recent_frequency
 from config import Product, get_product
@@ -51,7 +52,8 @@ def build_weights(draws: list[dict], product: Product, strategy: str,
                   window: int = 60) -> dict[int, float]:
     nums = range(product.min_value, product.max_value + 1)
     freq = recent_frequency(draws, product, window)
-    dsl = days_since_last(draws, product)
+    ref = date.fromisoformat(draws[-1]["date"]) if draws else None
+    dsl = days_since_last(draws, product, ref)
 
     if strategy == "random":
         return {n: 1.0 for n in nums}

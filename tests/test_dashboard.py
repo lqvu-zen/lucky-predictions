@@ -1,9 +1,23 @@
+import datetime as dt
 import json
 import re
 
+import analyze
+import config
 import dashboard
+import predict
+import pytest
 
 CARD_GROUND = "#19202e"
+NEXT_DRAW = {"power_655": "2026-12-24", "power_645": "2026-12-25"}
+LOGGED = {
+    "random": [1, 2, 3, 4, 5, 6],
+    "hot": [2, 3, 4, 5, 6, 7],
+    "cold": [3, 4, 5, 6, 7, 8],
+    "overdue": [4, 5, 6, 7, 8, 9],
+    "balanced": [5, 6, 7, 8, 9, 10],
+}
+LOGGED_JOINT = [11, 12, 13, 14, 15, 16]
 
 
 def _luminance(colour):
@@ -44,3 +58,78 @@ def test_no_text_is_smaller_than_12px():
     chart = re.findall(r"font:\s*\{\s*size:\s*([\d.]+)", dashboard.HTML_TEMPLATE)
     assert css and chart
     assert [s for s in css + chart if float(s) < 12] == []
+
+
+@pytest.fixture
+def temporary_draws(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config.Product, "next_draw_date",
+                        lambda self, ref=None: dt.date.fromisoformat(NEXT_DRAW[self.name]))
+    for wrapper in ("_proper_summary", "_ceiling_summary", "_residual_summary",
+                    "_overfit_summary", "_indep_summary"):
+        monkeypatch.setattr(dashboard, wrapper, lambda name: None)
+    for product in config.PRODUCTS.values():
+        rows = []
+        for i in range(60):
+            day = dt.date(2026, 12, 22) - dt.timedelta(days=2 * (59 - i))
+            numbers = sorted((i * 7 + 8 * j) % product.max_value + 1 for j in range(6))
+            rows.append(json.dumps({"date": day.isoformat(), "id": f"{i:05d}", "result": numbers}))
+        product.raw_path.write_text("\n".join(rows), encoding="utf-8")
+
+
+def _scorecard(game, target_date):
+    by_model = {f"fun-{strategy}": ticket for strategy, ticket in LOGGED.items()}
+    by_model["joint-grid"] = LOGGED_JOINT
+    return {"games": {game: {"next_prediction": {"target_date": target_date,
+                                                 "by_model": by_model}}}}
+
+
+def _set_clock(monkeypatch, day):
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromisoformat(day)
+    monkeypatch.setattr(analyze, "datetime", Clock)
+
+
+@pytest.mark.parametrize("game", ["power_655", "power_645"])
+def test_fun_lines_show_the_tickets_logged_for_the_next_draw(game, temporary_draws):
+    payload = dashboard._product_payload(game, _scorecard(game, NEXT_DRAW[game]))
+
+    assert payload["predictions"] == LOGGED
+
+
+@pytest.mark.parametrize("game", ["power_655", "power_645"])
+def test_fun_lines_ignore_tickets_logged_for_an_earlier_draw(game, temporary_draws):
+    payload = dashboard._product_payload(game, _scorecard(game, "2026-12-20"))
+
+    assert set(payload["predictions"]) == set(LOGGED)
+    for strategy, line in payload["predictions"].items():
+        assert len(set(line)) == 6
+        assert line != LOGGED[strategy]
+
+
+@pytest.mark.parametrize("game", ["power_655", "power_645"])
+def test_fun_lines_for_an_unlogged_draw_do_not_change_with_the_day(game, temporary_draws,
+                                                                 monkeypatch):
+    _set_clock(monkeypatch, "2026-12-22")
+    first = dashboard._product_payload(game, None)["predictions"]
+    _set_clock(monkeypatch, "2026-12-24")
+    second = dashboard._product_payload(game, None)["predictions"]
+
+    assert first == second
+
+
+@pytest.mark.parametrize("game", ["power_655", "power_645"])
+def test_model_pick_shows_the_joint_ticket_logged_for_the_next_draw(game, temporary_draws):
+    payload = dashboard._product_payload(game, _scorecard(game, NEXT_DRAW[game]))
+
+    assert payload["joint"]["ticket"] == LOGGED_JOINT
+
+
+def test_suggest_still_returns_lines_without_any_draws(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+
+    lines = predict.suggest("power_655")["tickets"]
+
+    assert [len(set(line)) for line in lines] == [6, 6, 6]

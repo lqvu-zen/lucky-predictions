@@ -50,7 +50,8 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **TK-02** A prediction is logged once per model and draw, before the draw. | A CLI | **untested** |
 | **TK-03** A logged ticket is scored when its draw arrives, by hits and by position. | A CLI W | `tests/test_scoring.py::test_position_accuracy_example` (maths only) |
 | **TK-04** The leaderboard ranks predictors by position score and shows the expected score beside it. | W | **untested** |
-| **TK-05** The consensus and every predictor's ticket for the next logged draw show right after the latest result, with the draw date. | W | **untested** |
+| **TK-05** The consensus and every predictor's ticket for the next logged draw show right after the latest result, with the draw date; when that draw is also the next draw, the for-fun card shows the same for-fun tickets. | W | **untested** |
+| **TK-06** For a draw with a logged ticket, the for-fun lines and the position map's model pick show that ticket; for a draw with none they are computed, and the for-fun lines stay the same until a new result is stored. | W | `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`, `tests/test_dashboard.py::test_fun_lines_ignore_tickets_logged_for_an_earlier_draw`, `tests/test_dashboard.py::test_fun_lines_for_an_unlogged_draw_do_not_change_with_the_day`, `tests/test_dashboard.py::test_model_pick_shows_the_joint_ticket_logged_for_the_next_draw` (payload only) |
 
 ## 4. Page and automation
 
@@ -71,6 +72,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 Every bug found after a release gets one line here, in the same change as its fix, and that change adds the check named: "#NN (vX.Y.Z): should have been caught by <check>; added <test / map entry / release-gate case>".
 
 - No issue (live, 2026-12-24): a rounded score and a random-ticket null reported a false discovery on 6/45; should have been caught by an ST-05 test of `with_observed`; added `tests/test_ceiling.py::test_a_stored_score_keeps_its_tie_with_an_equal_simulated_score` and `::test_a_player_of_the_laws_best_ticket_is_not_reported_as_a_discovery`.
+- No issue (live, 2026-12-24): the for-fun card recomputed a logged ticket and showed another 'overdue' line for the same draw; should have been caught by a TK test comparing the page's for-fun lines with the logged tickets; added TK-06 and `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`.
 
 ## Harness escapes
 
@@ -81,4 +83,4 @@ A process rule broken by a session (not a bug in the product) gets one line here
 ## Untested: backlog
 
 - **Untested:** DA-02, ST-01, TK-02, TK-04, TK-05, PA-02, PA-03, PA-04, PA-05, PA-07, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, PA-01, PA-06.
+- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, TK-06, PA-01, PA-06.

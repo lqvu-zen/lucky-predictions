@@ -104,16 +104,19 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
         for d in reversed(draws[-10:])
     ]
 
-    # "for fun" heuristic lines, seeded by the next draw date so they stay
-    # locked for a given draw instead of reshuffling daily
-    seed = int(product.next_draw_date().strftime("%Y%m%d"))
-    predictions = {k: v[0] for k, v in suggest_all(name, tickets=1, seed=seed).items()}
+    next_draw = product.next_draw_date().isoformat()
+    next_prediction = (ml or {}).get("next_prediction") or {}
+    logged = (next_prediction.get("by_model", {})
+              if next_prediction.get("target_date") == next_draw else {})
+    seed = int(next_draw.replace("-", ""))
+    predictions = {k: logged.get(f"fun-{k}") or v[0]
+                   for k, v in suggest_all(name, tickets=1, seed=seed).items()}
 
     joint_data = None
     if _joint is not None:
         try:
             gt = _joint.grid_transposed(product, draws)
-            ticket = _joint.predict_ticket(
+            ticket = logged.get("joint-grid") or _joint.predict_ticket(
                 _joint.empirical_grid(product, draws, smoothing=0.5), product)
             mx = max((max(row) for row in gt), default=0) or 1.0
             joint_data = {"gridT": [[round(x, 5) for x in row] for row in gt],
@@ -134,7 +137,7 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
         "overdue": s["most_overdue"],
         "recent": recent,
         "predictions": predictions,
-        "next_draw": product.next_draw_date().isoformat(),
+        "next_draw": next_draw,
         "joint": joint_data,
         "randomness": randomness.summary(name),
         "bankroll": bankroll.simulate(name),
