@@ -14,7 +14,7 @@ def working_tree(repo: str) -> str:
     index = os.path.join(repo, git(repo, "rev-parse", "--git-path", "index").strip())
     with tempfile.TemporaryDirectory() as folder:
         copy = os.path.join(folder, "index")
-        shutil.copyfile(index, copy)
+        shutil.copy2(index, copy)
         env = {**os.environ, "GIT_INDEX_FILE": copy}
         for args in (["add", "-A", "--", "*.py"], ["write-tree"]):
             result = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True,

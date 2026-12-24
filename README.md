@@ -234,7 +234,7 @@ Because k/6 is so noisy (six positions, mostly missed), models are also graded b
 scoring rule that separates models with far less data. Nothing beats the entropy
 floor of the true draw law.
 
-Tests live in `tests/` (94 of them, pytest). They cover the fragile parts —
+Tests live in `tests/` (97 of them, pytest). They cover the fragile parts —
 HTML parsing, the draw schedule, scoring math, ticket validity — and the
 statistics: that the optimal-ticket DP matches brute force, that the
 independence test catches a *planted* dependency, and that overfitting shrinks as
