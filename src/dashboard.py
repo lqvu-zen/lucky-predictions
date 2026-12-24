@@ -27,6 +27,7 @@ import randomness
 import bankroll
 import jackpot
 import ticket_ev
+import portfolio
 
 
 def _proper_summary(name: str, test_draws: int = 200):
@@ -155,6 +156,7 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
         "evalue": _evalue_summary(name),
         "residual": _residual_summary(name),
         "ev": ticket_ev.summary(name),
+        "portfolio": portfolio.summary(name),
         "overfit": _overfit_summary(name),
         "indep": _indep_summary(name),
         "ml": ml,
@@ -918,6 +920,24 @@ keys.forEach((k,idx)=>{
       </div>`;
   }
 
+  let linesCard = '';
+  if(d.portfolio){
+    const L = d.portfolio;
+    linesCard = `
+      <div class="card col12">
+        <h3><span class="ic" style="background:var(--hot)"></span>Does it matter how you spread several lines?</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label for="lines-${k}-n" style="color:var(--muted);font-size:12px">Number of lines (1&ndash;${L.max_lines}):</label>
+          <input id="lines-${k}-n" class="evin" type="number" inputmode="numeric" min="1" max="${L.max_lines}" step="1"
+            value="${L.default_lines}" aria-describedby="lines-${k}-out">
+        </div>
+        <div id="lines-${k}-out" class="note" role="status"></div>
+        <table class="n2" style="margin-top:16px"><thead><tr><th>Way</th><th>Expected loss</th><th>Chance of any prize</th><th>Winning lines when any wins</th></tr></thead>
+          <tbody id="lines-${k}-rows"></tbody></table>
+        <div class="note">${L.by_count[0].note}</div>
+      </div>`;
+  }
+
   let resCard = '';
   if(d.residual && d.residual.positions){
     const R2 = d.residual;
@@ -1031,6 +1051,8 @@ keys.forEach((k,idx)=>{
 
       ${evCard}
 
+      ${linesCard}
+
       <div class="card col12" id="${k}-recent">
         <h3><span class="ic" style="background:#fff"></span>Recent draws</h3>
         <table><thead><tr><th>Date</th><th>Draw</th><th>Numbers</th></tr></thead><tbody>${recent}</tbody></table>
@@ -1045,6 +1067,7 @@ keys.forEach((k,idx)=>{
     w.appendChild(t);
   });
   wireEvCalc(k);
+  wireLines(k);
 });
 
 function markScrollers(k){
@@ -1101,6 +1124,46 @@ function wireEvCalc(k){
     pool.slice(0,K).sort((a,b)=>a-b).forEach((v,i)=>{ boxes[i].value = v; });
     check();
   });
+}
+
+function wireLines(k){
+  const L = DATA[k].portfolio; if(!L) return;
+  const box = document.getElementById(`lines-${k}-n`);
+  const out = document.getElementById(`lines-${k}-out`);
+  const rows = document.getElementById(`lines-${k}-rows`);
+  if(!box || !out || !rows) return;
+  let shown = L.default_lines;
+
+  function show(){
+    const raw = box.value.trim();
+    const n = Number(raw);
+    const empty = raw === '' && !box.validity.badInput;
+    const valid = raw !== '' && Number.isInteger(n) && n >= 1 && n <= L.max_lines;
+    box.removeAttribute('aria-invalid');
+    out.style.color = '';
+    if(empty){
+      out.textContent = `Enter a number of lines, 1 to ${L.max_lines}.`;
+      return;
+    }
+    if(!valid){
+      box.setAttribute('aria-invalid', 'true');
+      out.style.color = 'var(--hot)';
+      out.textContent = `Enter a whole number from 1 to ${L.max_lines}. Still showing ${shown} line${shown>1?'s':''}.`;
+      return;
+    }
+    shown = n;
+    const c = L.by_count[n-1];
+    out.textContent = c.verdict;
+    rows.innerHTML = c.ways.map(r=>`<tr>
+      <td class="betname">${r.name}<div style="color:var(--muted)">${r.detail}</div></td>
+      <td class="sc" style="color:var(--hot);white-space:nowrap">${Math.round(-r.net_ev).toLocaleString('en-US')} VND</td>
+      <td class="sc">${(100*r.p_any).toFixed(3)}%</td>
+      <td class="sc">${r.winning_lines.toFixed(2)}</td></tr>`).join('');
+    markScrollers(k);
+  }
+
+  box.addEventListener('input', show);
+  show();
 }
 
 function drawChart(k){

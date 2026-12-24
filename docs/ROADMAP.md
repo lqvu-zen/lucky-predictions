@@ -341,6 +341,8 @@ sharper measurement and better decision rules, not as a route to an edge.
       dashboard card: each predictor bets on itself before every draw against a
       random ticket and against the ceiling, so its record can be read after
       every draw. The bar rises with every bet opened.
+- [x] 35. **Several lines at once** — `src/portfolio.py`, `run.py portfolio`,
+      dashboard card.
 
 **Suggested order:** 18 → 14 → 20 → 21 (better metric, then a reference line,
 then a provably better decision rule, then better estimation), with 15 and 12

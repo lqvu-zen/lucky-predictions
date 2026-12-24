@@ -6,6 +6,8 @@ The single self-contained HTML page: a Python payload per game, injected into a 
 
 [`build`](../../src/dashboard.py) loads the scorecard, makes one payload per game with [`_product_payload`](../../src/dashboard.py), and substitutes it into [`HTML_TEMPLATE`](../../src/dashboard.py), which builds the tabs, cards and charts in JavaScript. It writes into `reports/`, and the Pages workflow publishes that file as the site's index.
 
+The several-lines card holds [`summary`](../../src/portfolio.py)'s results for 1 to 28 lines, and the script only looks up the entered count.
+
 ## Invariants
 
 - **The page works from disk.** All data is embedded; only Chart.js and fonts come from the network.
@@ -30,11 +32,12 @@ To add a card:
 - **A failing analysis disappears silently.** The wrappers such as [`_ceiling_summary`](../../src/dashboard.py) return nothing on any error, so a missing card means: run that module's own command to see the traceback.
 - **The ceiling card's conclusions come from the data.** It prints the `verdict` and `band_note` sentences of [`with_observed`](../../src/ml/ceiling.py); a claim typed into the template goes false when the scores move.
 - **The betting card's conclusions come from the data too.** It prints the `verdict` and `lone_note` of [`summary`](../../src/ml/evalue.py).
+- **The several-lines card takes its row text and verdict from [`compare`](../../src/portfolio.py).** Every row shows the same expected loss by design.
 - **The template is a raw string with `__DATA__`-style placeholders**, not an f-string; JavaScript braces stay single.
 - **A hidden tab's chart is not drawn until the tab is opened.**
 - **Never put `overflow-x:hidden` on `body` or `.wrap`.** It hides a layout that is too wide instead of fixing it, and can break the sticky section bar.
 - **Trend lines start at a predictor's 10th scored draw**, so a running mean over one or two draws does not set the axis. With no series that long, the card is left out.
-- **[`markScrollers`](../../src/dashboard.py) runs on load and on tab activation.** A hidden panel measures zero, so it cannot tell there what overflows.
+- **[`markScrollers`](../../src/dashboard.py) runs on load, on tab activation and after each update of the several-lines card.** A hidden panel measures zero, so it cannot tell there what overflows.
 
 ## Flagged / unverified
 

@@ -95,6 +95,7 @@ lucky-predictions/
 │   ├── bankroll.py      # what playing along would have cost
 │   ├── jackpot.py       # jackpot expectation reality-check
 │   ├── ticket_ev.py     # exact EV of one line (hypergeometric)
+│   ├── portfolio.py     # several lines: wheel vs random vs spread out
 │   └── ml/
 │       ├── positional.py    # ordered-position model (ridge / gb)
 │       ├── joint.py         # joint number×position grid
@@ -173,6 +174,7 @@ uv run python run.py evalue        power_655   # would betting on a predictor ma
 uv run python run.py independence  power_655   # does one draw predict the next?
 uv run python run.py overfit       power_655   # in-sample brilliance vs out-of-sample reality
 uv run python run.py ticket-ev     power_655   # what one line is actually worth
+uv run python run.py portfolio     power_655 --lines 7   # several lines: same loss, wins bunched differently
 uv run python run.py optimal-ticket power_655  # greedy vs provably-optimal ticket
 uv run python run.py uniformity    power_655   # is the draw random?
 uv run python run.py jackpot       power_655   # how long to win the jackpot?

@@ -43,6 +43,7 @@ import predict  # noqa: E402
 import randomness  # noqa: E402
 import bankroll  # noqa: E402
 import jackpot  # noqa: E402
+import portfolio  # noqa: E402
 
 
 def _fmt_line(nums) -> str:
@@ -143,6 +144,11 @@ def cmd_overfit(args) -> None:
 def cmd_ticket_ev(args) -> None:
     import ticket_ev
     print(ticket_ev.format_report(ticket_ev.summary(args.product)))
+
+
+def cmd_portfolio(args) -> None:
+    product = get_product(args.product)
+    print(portfolio.format_report(portfolio.compare(product, args.lines), product.label))
 
 
 def cmd_residual(args) -> None:
@@ -533,6 +539,13 @@ def main() -> None:
                          help="expected value of one line, by prize tier")
     pev.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
     pev.set_defaults(func=cmd_ticket_ev)
+
+    ppf = sub.add_parser("portfolio",
+                         help="several lines at once: wheel vs random vs spread out")
+    ppf.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
+    ppf.add_argument("--lines", type=int, default=portfolio.DEFAULT_LINES,
+                     choices=range(1, portfolio.MAX_LINES + 1), metavar="N")
+    ppf.set_defaults(func=cmd_portfolio)
 
     pres = sub.add_parser("residual",
                           help="does the observed number x position grid match theory?")
