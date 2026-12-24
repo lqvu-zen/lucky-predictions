@@ -60,6 +60,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | **untested** |
 | **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
 | **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | **untested** |
+| **PA-06** The daily run's pull succeeds, and keeps the edit, when a tracked file has an uncommitted change. | A | `tests/test_daily_bat.py::test_pull_succeeds_with_an_uncommitted_tracked_edit` (the pull command only) |
 
 ## Escapes
 
@@ -74,4 +75,4 @@ A process rule broken by a session (not a bug in the product) gets one line here
 ## Untested: backlog
 
 - **Untested:** DA-02, ST-01, TK-02, TK-04, PA-01, PA-02, PA-03, PA-04, PA-05.
-- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03.
+- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, PA-06.
