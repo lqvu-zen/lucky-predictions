@@ -38,7 +38,7 @@ The models are the excuse; these are the results. All figures are Power 6/55.
 | Does number K land at position I as theory predicts? | Yes. \|z\|>2 in 5.0% of cells (expect 4.6%), largest \|z\| = 3.28 → p = 0.27 across 300 cells |
 | Does any model beat the information floor? | No. Entropy floor 3.3623 nats; theory 3.3548, learned-from-history 3.3811, uniform 4.0073 |
 | How good could a *perfect* model be? | k/6 score **0.0651**, vs **0.0423** for a random ticket. Perfect knowledge is worth +0.023 |
-| Is any predictor beating chance? | No (as of 2026-12-24, 15 predictors). Against a random ticket: best raw p = 0.026, **Šidák p = 0.33**. Against what the position law allows: best raw p = 0.39, **Šidák p = 0.999** |
+| Is any predictor beating chance? | No (as of 2026-12-24, 14 predictors with a scored draw). Against a random ticket: best raw p = 0.11, **Šidák p = 0.81**. Against what the position law allows: best raw p = 0.52, **Šidák p > 0.999** |
 | Does one draw predict the next? | No. 60 autocorrelations, strongest r = −0.059 → Šidák p = 0.82; overlap distribution χ² p = 0.35 |
 | Can you "find" a winning ticket in past data? | Yes, and it means nothing — see below |
 | What is a line worth? | **−7,620 VND** on a 10,000 VND ticket (−76%), identical for all 28,989,675 tickets |
@@ -202,11 +202,13 @@ arrives:
   mode-guesser can average is shown as the reference baseline.
 
 The dashboard ranks all predictors into a **leaderboard** by mean pos-hits, and
-orders the next draw's tickets by each predictor's best-ever k/6 and how often it
-reached it. The honest catch: the leader keeps reshuffling, and the project now
+orders the next draw's tickets by each predictor's best k/6 and how often it
+reached it. When a predictor's method changes, its record starts again: the older
+tickets are shown apart, and tickets that were filled in after their draw count
+nowhere. The honest catch: the leader keeps reshuffling, and the project now
 quantifies exactly why. Each predictor is compared against the range a
 *perfect* model would land in over that predictor's own number of scored draws.
-On Power 6/55 as of 2026-12-24, 13 of 15 sit inside their band, 2 below it and
+On Power 6/55 as of 2026-12-24, 13 of 14 sit inside their band, 1 below it and
 none above, and each band is wider than the whole spread between predictors.
 
 The sharpest illustration is the p-values, which answer two different questions:
@@ -217,18 +219,22 @@ The sharpest illustration is the p-values, which answer two different questions:
 - **Against what the law allows** — could a player of the law's best ticket score
   this well? Only beating this would be a discovery.
 
-The best raw p against a random ticket was 0.026, which by the usual α = 0.05
-reads as a discovery. But it is the best of **15** predictors, and correcting for
-that gives **Šidák p = 0.33**. Against what the law allows, the best raw p was
-0.39, corrected **0.999**. Test enough candidates and one always looks gifted.
-These figures move with every draw; `run.py ceiling` prints the current ones.
+On Power 6/55 neither question gives anything: the best raw p was 0.11 against a
+random ticket (**Šidák p = 0.81** over **14** predictors) and 0.52 against what the
+law allows (corrected, above 0.999). Power 6/45 shows why both the second question
+and the correction are needed. Its best raw p against a random ticket was 0.003,
+corrected **0.041**, which knowing the fixed law is enough to explain. Against the
+law its best raw p was 0.029, which by the usual α = 0.05 reads as a discovery until
+you count the 14 tries: corrected, it is **0.34**. Test enough candidates and one
+always looks gifted. These figures are from 2026-12-24 and move with every draw;
+`run.py ceiling` prints the current ones.
 
 Because k/6 is so noisy (six positions, mostly missed), models are also graded by
 **log-loss and Brier score** on the whole predicted distribution — a proper
 scoring rule that separates models with far less data. Nothing beats the entropy
 floor of the true draw law.
 
-Tests live in `tests/` (61 of them, pytest). They cover the fragile parts —
+Tests live in `tests/` (94 of them, pytest). They cover the fragile parts —
 HTML parsing, the draw schedule, scoring math, ticket validity — and the
 statistics: that the optimal-ticket DP matches brute force, that the
 independence test catches a *planted* dependency, and that overfitting shrinks as

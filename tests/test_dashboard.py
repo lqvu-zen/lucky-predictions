@@ -133,3 +133,28 @@ def test_suggest_still_returns_lines_without_any_draws(tmp_path, monkeypatch):
     lines = predict.suggest("power_655")["tickets"]
 
     assert [len(set(line)) for line in lines] == [6, 6, 6]
+
+
+def _record(**extra):
+    return {"scored": 2, "mean_hits": 1.0, "pos_hits_total": 1, "mean_pos_score": 0.0833,
+            "best_pos_hits": 1, "best_pos_count": 1, "law_pos_score": 0.08,
+            "spent": 20000, "won": 0, "net": -20000, "return_pct": -100.0, **extra}
+
+
+@pytest.mark.parametrize("games", [
+    {"models": {"sampler": _record()}, "total_scored": 2},
+    {"models": {"sampler": _record(algorithm=1)}, "total_scored": 2,
+     "older": [_record(model="joint-grid", algorithm=1)]},
+    {"models": {}, "total_scored": 0, "older": [_record(model="joint-grid", algorithm=1)]},
+], ids=["no older key", "older record", "only an older record"])
+def test_the_page_builds_with_and_without_an_older_record(games, temporary_draws, tmp_path,
+                                                          monkeypatch):
+    monkeypatch.setattr(dashboard, "load_scorecard",
+                        lambda: {"games": {name: games for name in config.PRODUCTS}})
+    monkeypatch.setattr(dashboard, "REPORTS_DIR", tmp_path)
+
+    with open(dashboard.build(tmp_path / "dashboard.html"), encoding="utf-8") as f:
+        html = f.read()
+
+    embedded, _ = json.JSONDecoder().raw_decode(html.split("const DATA = ", 1)[1])
+    assert [embedded[name]["ml"] for name in config.PRODUCTS] == [games, games]

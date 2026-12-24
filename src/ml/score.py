@@ -10,7 +10,8 @@ Flow:
      compute hits (ticket ∩ actual), append to predictions/scored.jsonl and
      mark the ledger entry scored.
   2. rebuild_scorecard() — aggregate per game + model into a rolling scorecard
-     (mean hits vs the random baseline) for the dashboard.
+     (mean hits vs the random baseline) for the dashboard. Each model's current
+     algorithm has its own record; tickets of its earlier ones go to `older`.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ import json
 from datetime import datetime
 
 from analyze import load_draws
-from config import PRED_DIR, PRODUCTS, get_product
+from config import PRED_DIR, PRODUCTS, Product, get_product
 from ml import decode, ledger
 
 SCORED_PATH = PRED_DIR / "scored.jsonl"
@@ -66,13 +67,16 @@ def score_pending() -> list[dict]:
         actual_sorted = sorted(actual_list[:k])
         ticket = _ticket(e)
         hits, pos_hits = hits_and_pos(ticket, actual_list, k)
-        newly.append({
+        scored_line = {
             "game": game, "model": e.get("model"), "version": e.get("version"),
             "target_date": e["target_date"], "ticket": ticket,
             "actual": actual_sorted, "hits": hits, "pos_hits": pos_hits,
             "baseline_hits": k ** 2 / product.max_value,
             "scored_at": datetime.now().isoformat(),
-        })
+        }
+        if "algorithm" in e:
+            scored_line["algorithm"] = e["algorithm"]
+        newly.append(scored_line)
         e["scored"] = True
     if newly:
         PRED_DIR.mkdir(parents=True, exist_ok=True)
@@ -92,47 +96,67 @@ def _load_scored() -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
+def split_by_algorithm(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    current, older = [], []
+    for row in rows:
+        algorithm = ledger.algorithm_of(row)
+        if algorithm is None:
+            continue
+        is_current = algorithm == ledger.current_algorithm(row["model"])
+        (current if is_current else older).append(row)
+    return current, older
+
+
+def _record(rows: list[dict], product: Product) -> dict:
+    n = len(rows)
+    k = product.main_count
+    pos_total = sum(s.get("pos_hits", 0) for s in rows)
+    mean_pos = pos_total / n
+    best_pos = max(s.get("pos_hits", 0) for s in rows)
+    # real bankroll from this predictor's actual logged results
+    tiers = dict(product.prize_tiers)
+    cost = product.ticket_cost
+    spent = n * cost
+    won = sum(tiers.get(s["hits"], 0) for s in rows)
+    return {
+        "scored": n,
+        "mean_hits": round(sum(s["hits"] for s in rows) / n, 3),
+        "pos_hits_total": pos_total,
+        "mean_pos_hits": round(mean_pos, 3),
+        # k/n score: fraction of the 6 that were the right number at
+        # the right sorted position, averaged over scored draws
+        "mean_pos_score": round(mean_pos / k, 4),
+        "baseline_hits": round(k ** 2 / product.max_value, 3),
+        "best_hits": max(s["hits"] for s in rows),
+        "best_pos_hits": best_pos,
+        # how many times this predictor reached its own best k/6
+        "best_pos_count": sum(1 for s in rows
+                              if s.get("pos_hits", 0) == best_pos),
+        # noise-free: this predictor's tickets graded by the exact law
+        # instead of by which numbers happened to come up
+        "law_pos_score": round(sum(decode.law_pos_score(_ticket(s), product)
+                                   for s in rows) / n, 4),
+        "spent": spent, "won": won, "net": won - spent,
+        "return_pct": round(100.0 * won / spent - 100.0, 1) if spent else 0.0,
+    }
+
+
 def rebuild_scorecard() -> dict:
     scored = _load_scored()
     entries = ledger.load()
     games = {}
     for name in PRODUCTS:
         product = get_product(name)
-        rows = [s for s in scored if s["game"] == name]
+        current, older = split_by_algorithm([s for s in scored if s["game"] == name])
         models = {}
-        for kind in sorted({s["model"] for s in rows}):
-            mr = [s for s in rows if s["model"] == kind]
-            n = len(mr)
-            k = product.main_count
-            pos_total = sum(s.get("pos_hits", 0) for s in mr)
-            mean_pos = pos_total / n
-            best_pos = max(s.get("pos_hits", 0) for s in mr)
-            # real bankroll from this predictor's actual logged results
-            tiers = dict(product.prize_tiers)
-            cost = product.ticket_cost
-            spent = n * cost
-            won = sum(tiers.get(s["hits"], 0) for s in mr)
-            models[kind] = {
-                "scored": n,
-                "mean_hits": round(sum(s["hits"] for s in mr) / n, 3),
-                "pos_hits_total": pos_total,
-                "mean_pos_hits": round(mean_pos, 3),
-                # k/n score: fraction of the 6 that were the right number at
-                # the right sorted position, averaged over scored draws
-                "mean_pos_score": round(mean_pos / k, 4),
-                "baseline_hits": round(k ** 2 / product.max_value, 3),
-                "best_hits": max(s["hits"] for s in mr),
-                "best_pos_hits": best_pos,
-                # how many times this predictor reached its own best k/6
-                "best_pos_count": sum(1 for s in mr
-                                      if s.get("pos_hits", 0) == best_pos),
-                # noise-free: this predictor's tickets graded by the exact law
-                # instead of by which numbers happened to come up
-                "law_pos_score": round(sum(decode.law_pos_score(_ticket(s), product)
-                                           for s in mr) / n, 4),
-                "spent": spent, "won": won, "net": won - spent,
-                "return_pct": round(100.0 * won / spent - 100.0, 1) if spent else 0.0,
-            }
+        for kind in sorted({s["model"] for s in current}):
+            models[kind] = {"algorithm": ledger.current_algorithm(kind),
+                            **_record([s for s in current if s["model"] == kind], product)}
+        older_groups: dict[tuple[str, int], list[dict]] = {}
+        for s in older:
+            older_groups.setdefault((s["model"], ledger.algorithm_of(s)), []).append(s)
+        older_records = [{"model": kind, "algorithm": algorithm, **_record(group, product)}
+                         for (kind, algorithm), group in sorted(older_groups.items())]
         pending = [e for e in entries if e["game"] == name and not e.get("scored")]
         next_pred = None
         if pending:
@@ -150,7 +174,7 @@ def rebuild_scorecard() -> dict:
             n_models = len(voters)
 
             # Rank the next-draw tickets by each predictor's track record:
-            # first by its best k/6 ever, then by how many times it hit that
+            # first by its best k/6, then by how many times it hit that
             # best, then by mean score. Predictors with no scored history sort
             # last. NOTE: this is presentation only — past position-accuracy
             # carries no information about the next draw.
@@ -193,7 +217,7 @@ def rebuild_scorecard() -> dict:
         # recent history: per past draw, the actual result + every predictor's
         # ticket and score, newest first (last few draws)
         by_date: dict[str, dict] = {}
-        for s in rows:
+        for s in current + older:
             h = by_date.setdefault(s["target_date"],
                                    {"date": s["target_date"], "actual": s["actual"], "preds": []})
             h["preds"].append({"model": s["model"], "ticket": s["ticket"],
@@ -205,9 +229,9 @@ def rebuild_scorecard() -> dict:
         # trend: each predictor's running mean pos-score over draws (newest
         # dates last), so the dashboard can show convergence toward baseline
         k = product.main_count
-        dates = sorted({s["target_date"] for s in rows})
-        by_dm = {(s["target_date"], s["model"]): s for s in rows}
-        model_names = sorted({s["model"] for s in rows})
+        dates = sorted({s["target_date"] for s in current})
+        by_dm = {(s["target_date"], s["model"]): s for s in current}
+        model_names = sorted({s["model"] for s in current})
         cum = {m: [0, 0] for m in model_names}  # [sum_pos_hits, count]
         series = {m: [] for m in model_names}
         for dt in dates:
@@ -221,7 +245,8 @@ def rebuild_scorecard() -> dict:
         trend = {"labels": dates, "series": series}
 
         games[name] = {"label": product.label, "models": models,
-                       "next_prediction": next_pred, "total_scored": len(rows),
+                       "older": older_records,
+                       "next_prediction": next_pred, "total_scored": len(current),
                        "pos_baseline": round(pos_base, 3),
                        "pos_baseline_score": round(pos_base / product.main_count, 4),
                        "history": history, "trend": trend}

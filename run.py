@@ -361,11 +361,15 @@ def cmd_ml_loop(args) -> None:
     card = _run_ml_loop(verbose=True)
     print("\nRolling scorecard:")
     for name, g in card["games"].items():
-        if not g["models"]:
+        if not g["models"] and not g["older"]:
             print(f"  {g['label']}: nothing scored yet")
             continue
         for kind, m in g["models"].items():
             print(f"  {g['label']} [{kind}]: {m['scored']} scored, "
+                  f"mean hits {m['mean_hits']} vs baseline {m['baseline_hits']}")
+        for m in g["older"]:
+            print(f"  {g['label']} [{m['model']}, older v{m['algorithm']}]: "
+                  f"{m['scored']} scored, "
                   f"mean hits {m['mean_hits']} vs baseline {m['baseline_hits']}")
 
 

@@ -493,12 +493,25 @@ keys.forEach((k,idx)=>{
         <td style="color:var(--faint)">${v.best_pos_hits}/6</td></tr>`;
     }).join('');
     const scored = m.total_scored||0;
+    const older = m.older||[];
+    const olderRows = older.map(v=>
+      `<tr><td style="white-space:nowrap"><b>${v.model}</b> <span style="color:var(--faint)">v${v.algorithm}</span></td><td>${v.scored}</td>
+        <td><b>${v.mean_pos_score.toFixed(3)}</b> <span style="color:var(--faint)">(${(v.mean_pos_score*100).toFixed(1)}%)</span></td>
+        <td>${expCell(v.law_pos_score)}</td>
+        <td style="color:var(--muted)">${v.mean_hits.toFixed(2)}</td>
+        <td style="color:var(--faint)">${v.best_pos_hits}/6</td>
+        <td style="color:${v.net<0?'var(--hot)':'var(--mint)'}">${(v.net/1e3).toFixed(0)}k</td></tr>`).join('');
+    const olderPart = older.length ? `
+        <h3 style="margin-top:16px"><span class="ic" style="background:var(--faint)"></span>Older versions · ${older.reduce((n,v)=>n+v.scored,0)} predictions scored</h3>
+        <table class="n2"><thead><tr><th>Predictor</th><th>Scored</th><th>Score (k/6)</th><th>Expected</th><th>Hits</th><th>Best</th><th>Net</th></tr></thead><tbody>${olderRows}</tbody></table>
+        <div class="note">These tickets came from an earlier method of the same predictor. They are kept for the record and count nowhere else.</div>` : '';
     mlCard = `
       <div class="card col12" id="${k}-record">
         <h3><span class="ic" style="background:var(--violet)"></span>Leaderboard ${scored?`· ${scored} predictions scored`:'· awaiting first results'}</h3>
         ${rows ? `<table class="n3"><thead><tr><th>#</th><th>Predictor</th><th>Scored</th><th>Score (k/6)</th><th>Expected</th><th>Hits</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table>
-          <div class="note"><b>Score = k / 6</b>, where k = correct number at the correct sorted position, averaged over scored draws (e.g. actual 1-2-3-4-5-6 vs guess 1-19-29-37-36-55 scores 1/6 ≈ 0.167). Best-possible if you always guessed each position's mode ≈ <b>${(m.pos_baseline_score||0).toFixed(3)}</b>. <b>Expected</b> = the same score with the luck removed: each logged ticket graded by the exact position law, as a share of that best possible. It is the number that shows whether a change to a model helped — Score needs thousands of draws to say the same. Hits = number overlap. The leader is luck: over enough draws every predictor converges — there is no real edge.</div>`
-          : `<div style="color:var(--muted);font-size:13px">No predictions scored yet. After the next draw is crawled and scored, the ranking appears here.</div>`}
+          <div class="note"><b>Score = k / 6</b>, where k = correct number at the correct sorted position, averaged over scored draws (e.g. actual 1-2-3-4-5-6 vs guess 1-19-29-37-36-55 scores 1/6 ≈ 0.167). Best-possible if you always guessed each position's mode ≈ <b>${(m.pos_baseline_score||0).toFixed(3)}</b>. <b>Expected</b> = the same score with the luck removed: each logged ticket graded by the exact position law, as a share of that best possible. It is the number that shows whether a change to a model helped — Score needs thousands of draws to say the same. Hits = number overlap. The leader is luck: over enough draws every predictor converges — there is no real edge.${older.length?' This table counts the current versions only.':''}</div>`
+          : `<div style="color:var(--muted);font-size:13px">${older.length?'No ticket of the current versions has been scored yet.':'No predictions scored yet. After the next draw is crawled and scored, the ranking appears here.'}</div>`}
+        ${olderPart}
       </div>`;
   }
 
@@ -534,7 +547,7 @@ keys.forEach((k,idx)=>{
         ${consensus}
         <h3><span class="ic" style="background:var(--mint)"></span>Each predictor</h3>
         <div><div class="tklist">${tickets}</div>
-          <div class="note">Ordered by track record: highest best-ever k/6 first, then how many times that best was reached. The badge reads best/6 &times; times. Ordering is cosmetic — a predictor's past position-accuracy says nothing about the next draw. <i>exp</i> = this ticket's expected score as a share of the best possible.</div></div>
+          <div class="note">Ordered by track record: highest best k/6 first, then how many times that best was reached. The badge reads best/6 &times; times. Ordering is cosmetic — a predictor's past position-accuracy says nothing about the next draw. <i>exp</i> = this ticket's expected score as a share of the best possible.</div></div>
       </div>`;
   }
 
@@ -545,7 +558,7 @@ keys.forEach((k,idx)=>{
       <div class="card col12">
         <h3><span class="ic" style="background:var(--cold)"></span>Accuracy trend · running score (k/6) over draws</h3>
         <div class="chartbox"><canvas id="trend-${k}"></canvas></div>
-        <div class="note">Each predictor's running mean position-score as draws accumulate: gold is the consensus, violet the models, blue the for-fun lines. A line starts after 10 scored draws. Over few draws, luck can put a line above the grey dashed best-possible line (${(d.ml.pos_baseline_score||0).toFixed(3)}); over many draws, each settles at or below it. The "leader" keeps changing, which is exactly what no-edge looks like.</div>
+        <div class="note">Each predictor's running mean position-score as draws accumulate: gold is the consensus, violet the models, blue the for-fun lines. A line starts after 10 scored draws. Over few draws, luck can put a line above the grey dashed best-possible line (${(d.ml.pos_baseline_score||0).toFixed(3)}); over many draws, each settles at or below it. The "leader" keeps changing, which is exactly what no-edge looks like.${(d.ml.older||[]).length?' The lines use the current versions only.':''}</div>
       </div>`;
   }
 
@@ -642,7 +655,7 @@ keys.forEach((k,idx)=>{
               <td class="sc" style="color:${v.net<0?'var(--hot)':'var(--mint)'}">${vnd(v.net)}</td>
               <td style="color:${v.return_pct<0?'var(--hot)':'var(--mint)'}">${v.return_pct}%</td></tr>`).join('')
           + `</tbody></table>
-          <div class="note">Real out-of-sample results from each logged prediction (models, fun lines, and consensus). Grows with every draw.</div>`;
+          <div class="note">Real out-of-sample results from each logged prediction (models, fun lines, and consensus). Grows with every draw.${(d.ml.older||[]).length?' It counts the current versions only.':''}</div>`;
       }
     }
     bankCard = `
