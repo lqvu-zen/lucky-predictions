@@ -104,7 +104,8 @@ def rebuild_scorecard() -> dict:
             mr = [s for s in rows if s["model"] == kind]
             n = len(mr)
             k = product.main_count
-            mean_pos = sum(s.get("pos_hits", 0) for s in mr) / n
+            pos_total = sum(s.get("pos_hits", 0) for s in mr)
+            mean_pos = pos_total / n
             best_pos = max(s.get("pos_hits", 0) for s in mr)
             # real bankroll from this predictor's actual logged results
             tiers = dict(product.prize_tiers)
@@ -114,6 +115,7 @@ def rebuild_scorecard() -> dict:
             models[kind] = {
                 "scored": n,
                 "mean_hits": round(sum(s["hits"] for s in mr) / n, 3),
+                "pos_hits_total": pos_total,
                 "mean_pos_hits": round(mean_pos, 3),
                 # k/n score: fraction of the 6 that were the right number at
                 # the right sorted position, averaged over scored draws

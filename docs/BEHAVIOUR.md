@@ -38,7 +38,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **ST-02** The uniformity test reports a p-value for the draws. | W CLI | `tests/test_stats.py::test_uniformity_pvalue_valid` |
 | **ST-03** Playing every draw is shown to lose money. | W CLI | `tests/test_stats.py::test_bankroll_loses_money` |
 | **ST-04** A line's expected value does not depend on the numbers chosen. | W CLI | `tests/test_ticket_ev.py::test_ev_does_not_depend_on_the_numbers_chosen` (not the page's calculator) |
-| **ST-05** No predictor is reported as better than chance unless it survives the multiple-comparison correction. | W CLI | `tests/test_residual.py::test_binom_tail_and_sidak_maths` (maths only) |
+| **ST-05** No predictor is reported as a discovery unless it beats what the position law allows after the multiple-comparison correction; beating a random ticket is stated separately. | W CLI | `tests/test_ceiling.py::test_a_stored_score_keeps_its_tie_with_an_equal_simulated_score`, `tests/test_ceiling.py::test_a_scorecard_stored_before_the_fix_keeps_its_tie`, `tests/test_ceiling.py::test_a_player_of_the_laws_best_ticket_is_not_reported_as_a_discovery`, `tests/test_ceiling.py::test_a_planted_predictor_that_beats_the_law_is_reported`, `tests/test_ceiling.py::test_one_lucky_score_among_many_predictors_is_not_a_discovery`, `tests/test_ceiling.py::test_the_verdict_follows_the_data`, `tests/test_ceiling.py::test_any_significant_always_agrees_with_the_random_ticket_p_it_is_shown_beside`, `tests/test_residual.py::test_binom_tail_and_sidak_maths` (not the card's rendering; the W card does not yet state the two comparisons separately) |
 | **ST-06** Draws are tested for dependence on earlier draws, and a planted one is caught. | W CLI | `tests/test_independence.py::test_detects_a_planted_dependency` |
 | **ST-07** A ticket fitted to past draws is shown to fail on unseen ones. | W CLI | `tests/test_genetic.py::test_overfitting_shrinks_as_training_data_grows` |
 
@@ -65,6 +65,8 @@ Each entry is one line the user would recognise, **every surface** it appears on
 ## Escapes
 
 Every bug found after a release gets one line here, in the same change as its fix, and that change adds the check named: "#NN (vX.Y.Z): should have been caught by <check>; added <test / map entry / release-gate case>".
+
+- No issue (live, 2026-12-24): a rounded score and a random-ticket null reported a false discovery on 6/45; should have been caught by an ST-05 test of `with_observed`; added `tests/test_ceiling.py::test_a_stored_score_keeps_its_tie_with_an_equal_simulated_score` and `::test_a_player_of_the_laws_best_ticket_is_not_reported_as_a_discovery`.
 
 ## Harness escapes
 

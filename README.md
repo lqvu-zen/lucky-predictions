@@ -38,7 +38,7 @@ The models are the excuse; these are the results. All figures are Power 6/55.
 | Does number K land at position I as theory predicts? | Yes. \|z\|>2 in 5.0% of cells (expect 4.6%), largest \|z\| = 3.28 → p = 0.27 across 300 cells |
 | Does any model beat the information floor? | No. Entropy floor 3.3623 nats; theory 3.3548, learned-from-history 3.3811, uniform 4.0073 |
 | How good could a *perfect* model be? | k/6 score **0.0651**, vs **0.0423** for a random ticket. Perfect knowledge is worth +0.023 |
-| Is any predictor beating chance? | No. Best raw p = 0.0125, but across 13 predictors that corrects to **Šidák p = 0.151** |
+| Is any predictor beating chance? | No (as of 2026-12-24, 15 predictors). Against a random ticket: best raw p = 0.026, **Šidák p = 0.33**. Against what the position law allows: best raw p = 0.39, **Šidák p = 0.999** |
 | Does one draw predict the next? | No. 60 autocorrelations, strongest r = −0.059 → Šidák p = 0.82; overlap distribution χ² p = 0.35 |
 | Can you "find" a winning ticket in past data? | Yes, and it means nothing — see below |
 | What is a line worth? | **−7,620 VND** on a 10,000 VND ticket (−76%), identical for all 28,989,675 tickets |
@@ -205,15 +205,23 @@ The dashboard ranks all predictors into a **leaderboard** by mean pos-hits, and
 orders the next draw's tickets by each predictor's best-ever k/6 and how often it
 reached it. The honest catch: the leader keeps reshuffling, and the project now
 quantifies exactly why. Each predictor is compared against the range a
-*perfect* model would land in over that predictor's own number of scored draws —
-every one sits inside its band, and the bands are far wider than the gaps between
-predictors.
+*perfect* model would land in over that predictor's own number of scored draws.
+On Power 6/55 as of 2026-12-24, 13 of 15 sit inside their band, 2 below it and
+none above, and each band is wider than the whole spread between predictors.
 
-The sharpest illustration is the p-values. One strategy scored p = 0.0125 against
-a skill-free null — by the usual α = 0.05 that reads as a discovery. But it is
-the best of **13** predictors, and correcting for that gives **Šidák p = 0.151**.
-Test enough candidates and one always looks gifted. The dashboard says so right
-next to the number.
+The sharpest illustration is the p-values, which answer two different questions:
+
+- **Against a random ticket** — could blind luck score this well? A model that
+  merely knows the fixed position law is *expected* to do better than a random
+  ticket, so passing this test says nothing about predicting draws.
+- **Against what the law allows** — could a player of the law's best ticket score
+  this well? Only beating this would be a discovery.
+
+The best raw p against a random ticket was 0.026, which by the usual α = 0.05
+reads as a discovery. But it is the best of **15** predictors, and correcting for
+that gives **Šidák p = 0.33**. Against what the law allows, the best raw p was
+0.39, corrected **0.999**. Test enough candidates and one always looks gifted.
+These figures move with every draw; `run.py ceiling` prints the current ones.
 
 Because k/6 is so noisy (six positions, mostly missed), models are also graded by
 **log-loss and Brier score** on the whole predicted distribution — a proper

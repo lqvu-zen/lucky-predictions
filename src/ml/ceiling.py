@@ -21,9 +21,10 @@ knowing the law perfectly — and it is small.
 
 **(2) needs simulation.** A perfect model still only *averages* its ceiling;
 over 130 draws the observed mean bounces around it a lot. That band is the point
-of this module: once you know a perfect model would score anywhere in
-[lo, hi] over your sample size, you can see that every real predictor sits
-inside that band — so their differences are noise, not skill.
+of this module: a perfect model would score anywhere in [lo, hi] over your
+sample size, so gaps between predictors inside it are noise, not skill. A
+predictor counts as a discovery only if it beats that perfect model after
+correcting for how many predictors were compared.
 
 Pure Python.
 """
@@ -54,15 +55,13 @@ def _draw(rng: random.Random, product: Product) -> list[int]:
     return sorted(rng.sample(range(1, product.max_value + 1), product.main_count))
 
 
-def simulate(product_name: str, n_draws: int = 130, n_sims: int = 2000,
-             seed: int = 0) -> dict:
-    """Sampling distribution of a perfect model's mean k/6 over n_draws draws."""
+def simulate_perfect(product_name: str, n_draws: int, n_sims: int = 2000,
+                     seed: int = 0) -> list[float]:
+    """Sorted mean k/6 scores of a player of the law's best ticket."""
     product = get_product(product_name)
     k = product.main_count
-    ticket, exact = exact_optimal(product)
-    rnd_exact = exact_random(product)
+    ticket, _ = exact_optimal(product)
     rng = random.Random(seed)
-
     means = []
     for _ in range(n_sims):
         total = 0
@@ -71,9 +70,21 @@ def simulate(product_name: str, n_draws: int = 130, n_sims: int = 2000,
             total += sum(1 for i in range(k) if actual[i] == ticket[i])
         means.append(total / n_draws / k)      # as a k/6 score
     means.sort()
+    return means
 
-    def pct(q):
-        return means[min(len(means) - 1, int(q * len(means)))]
+
+def _percentile(means: list[float], q: float) -> float:
+    return means[min(len(means) - 1, int(q * len(means)))]
+
+
+def simulate(product_name: str, n_draws: int = 130, n_sims: int = 2000,
+             seed: int = 0) -> dict:
+    """Sampling distribution of a perfect model's mean k/6 over n_draws draws."""
+    product = get_product(product_name)
+    k = product.main_count
+    ticket, exact = exact_optimal(product)
+    rnd_exact = exact_random(product)
+    means = simulate_perfect(product_name, n_draws, n_sims, seed)
 
     return {
         "product": product.label, "game": product_name,
@@ -84,8 +95,8 @@ def simulate(product_name: str, n_draws: int = 130, n_sims: int = 2000,
         "random_pos_hits": rnd_exact,
         "random_score": rnd_exact / k,
         "sim_mean": sum(means) / len(means),
-        "lo": pct(0.025), "hi": pct(0.975),
-        "p5": pct(0.05), "p95": pct(0.95),
+        "lo": _percentile(means, 0.025), "hi": _percentile(means, 0.975),
+        "p5": _percentile(means, 0.05), "p95": _percentile(means, 0.95),
         "max_seen": means[-1],
     }
 
@@ -114,9 +125,21 @@ def simulate_null(product_name: str, n_draws: int, n_sims: int = 2000,
 
 
 def null_p_value(null_means: list[float], observed: float) -> float:
-    """P(a skill-free player scores at least this well). Add-one corrected."""
+    """P(a simulated player scores at least this well). Add-one corrected."""
     ge = sum(1 for m in null_means if m >= observed)
     return (ge + 1) / (len(null_means) + 1)
+
+
+def _exact_score(m: dict, k: int) -> float:
+    n = m["scored"]
+    total = m.get("pos_hits_total")
+    if total is None:
+        total = round(m.get("mean_pos_score", 0.0) * k * n)
+    return total / n / k
+
+
+def _sidak(p: float, m: int) -> float:
+    return 1.0 - (1.0 - p) ** m if m else 1.0
 
 
 def with_observed(product_name: str, sim: dict | None = None) -> dict:
@@ -128,19 +151,22 @@ def with_observed(product_name: str, sim: dict | None = None) -> dict:
     """
     from ml.score import load_scorecard
     sim = sim or simulate(product_name)
+    k = get_product(product_name).main_count
     card = load_scorecard()
     rows = []
     bands: dict[int, dict] = {}
     if card:
         g = card.get("games", {}).get(product_name, {})
         for name, m in (g.get("models") or {}).items():
-            s = m.get("mean_pos_score", 0.0)
             n = int(m.get("scored", 0) or 0)
             if n <= 0:
                 continue
+            s = _exact_score(m, k)
             if n not in bands:
-                b = simulate(product_name, n_draws=n, n_sims=sim["n_sims"])
-                bands[n] = {"lo": b["lo"], "hi": b["hi"], "max": b["max_seen"],
+                perfect = simulate_perfect(product_name, n, n_sims=sim["n_sims"])
+                bands[n] = {"lo": _percentile(perfect, 0.025),
+                            "hi": _percentile(perfect, 0.975),
+                            "max": perfect[-1], "perfect": perfect,
                             "null": simulate_null(product_name, n,
                                                   n_sims=sim["n_sims"])}
             band = bands[n]
@@ -150,6 +176,7 @@ def with_observed(product_name: str, sim: dict | None = None) -> dict:
                 "in_band": band["lo"] <= s <= band["hi"],
                 "above_ceiling": s > sim["ceiling_score"],
                 "p_value": null_p_value(band["null"], s),
+                "p_law": null_p_value(band["perfect"], s),
             })
     rows.sort(key=lambda r: -r["score"])
 
@@ -158,14 +185,70 @@ def with_observed(product_name: str, sim: dict | None = None) -> dict:
     # good is much higher. Šidák-adjust the best one.
     m = len(rows)
     min_p = min((r["p_value"] for r in rows), default=1.0)
+    min_p_law = min((r["p_law"] for r in rows), default=1.0)
+    for r in rows:
+        r["beats_law"] = _sidak(r["p_law"], m) < 0.05
     sim["observed"] = rows
     sim["n_models"] = m
     sim["min_p"] = min_p
-    sim["sidak_p"] = 1.0 - (1.0 - min_p) ** m if m else 1.0
+    sim["sidak_p"] = _sidak(min_p, m)
+    sim["min_p_law"] = min_p_law
+    sim["sidak_p_law"] = _sidak(min_p_law, m)
     sim["any_significant"] = sim["sidak_p"] < 0.05
-    sim["bands"] = {str(n): {kk: vv for kk, vv in b.items() if kk != "null"}
+    sim["any_beats_law"] = sim["sidak_p_law"] < 0.05
+    sim["bands"] = {str(n): {kk: vv for kk, vv in b.items()
+                             if kk not in ("null", "perfect")}
                     for n, b in bands.items()}
+    sim["verdict"] = verdict(sim)
+    sim["band_note"] = band_note(sim)
     return sim
+
+
+def verdict(r: dict) -> str:
+    """What the two corrected comparisons allow us to say, in plain text."""
+    if not r["observed"]:
+        return "No predictor has a scored draw yet."
+    if r["any_beats_law"]:
+        names = ", ".join(o["model"] for o in r["observed"] if o["beats_law"])
+        return (f"{names} scored above what the position law allows, even after "
+                "correction. On fair draws that means a fluke or a mistake, such as "
+                "a ticket logged after its draw. Check those tickets first.")
+    if r["any_significant"]:
+        return ("At least one predictor beats a random ticket. Knowing the fixed "
+                "position law is enough for that, and the law is the same every "
+                "draw. None is shown to beat what the law allows, so this is not an "
+                "edge.")
+    return ("No predictor is shown to beat a random ticket, and none is shown to beat "
+            "what the position law allows. Test enough candidates and one always "
+            "looks gifted.")
+
+
+def band_note(r: dict) -> str:
+    """How many predictors fall outside their own band, in plain text."""
+    rows = r["observed"]
+    if not rows:
+        return ""
+    above = sum(1 for o in rows if o["score"] > o["band_hi"])
+    below = sum(1 for o in rows if o["score"] < o["band_lo"])
+    if not above and not below:
+        return f"All {len(rows)} predictors are inside their bands."
+    counts = " and ".join(f"{count} {side}" for count, side in
+                          ((above, "above"), (below, "below")) if count)
+    note = f"{counts} their band, of {len(rows)} predictors."
+    if below:
+        note += " Below means it scored less than a perfect model would."
+    if above:
+        note += (" One above is not a discovery by itself: the corrected p against "
+                 "the law decides.")
+    return note
+
+
+def _row_flag(o: dict) -> str:
+    if o["beats_law"]:
+        return "ABOVE the law — investigate"
+    if o["in_band"]:
+        return "in band"
+    return "above band" if o["score"] > o["band_hi"] else "below band"
 
 
 def format_report(r: dict) -> str:
@@ -188,31 +271,28 @@ def format_report(r: dict) -> str:
     if r.get("observed"):
         out += ["", "  observed predictors (each vs a band for its OWN sample size):"]
         for o in r["observed"]:
-            flag = ("in band" if o["in_band"] else
-                    ("ABOVE band — investigate" if o["score"] > o["band_hi"]
-                     else "below band"))
             star = " *" if o["above_ceiling"] else ""
             out.append(
                 f"    {o['model']:<18}{o['score']:.4f}  ({o['scored']:>3} scored)  "
                 f"band [{o['band_lo']:.4f}, {o['band_hi']:.4f}]  "
-                f"p={o['p_value']:.3f}  {flag}{star}")
+                f"p random={o['p_value']:.3f}  p law={o['p_law']:.3f}  "
+                f"{_row_flag(o)}{star}")
         out += [
             "",
             "  * = above the ceiling's *mean*; over a handful of draws that is ordinary luck,",
             "    which is exactly why each model is judged against its own sample size.",
             "",
-            f"  p = chance a skill-free player (random ticket) scores at least that well.",
-            f"  Best p = {r['min_p']:.4f} across {r['n_models']} predictors; testing that many,",
-            f"  the corrected value is Šidák p = {r['sidak_p']:.4f} — "
-            + ("SIGNIFICANT, investigate." if r["any_significant"]
-               else "nothing significant."),
+            "  p random = chance a random ticket scores at least that well;",
+            "  p law    = chance a player of the law's best ticket does.",
+            f"  vs a random ticket: best p {r['min_p']:.4f}, corrected "
+            f"(Šidák, {r['n_models']} predictors) {r['sidak_p']:.4f}",
+            f"  vs what the law allows: best p {r['min_p_law']:.4f}, corrected "
+            f"(Šidák, {r['n_models']} predictors) {r['sidak_p_law']:.4f}",
         ]
-    out += [
-        "",
-        "  Read it this way: perfect knowledge is worth almost nothing here, and the",
-        "  noise band is far wider than the gap between any two predictors. That is",
-        "  why the leaderboard keeps changing hands.",
-    ]
+    out += ["", "  " + r["verdict"]]
+    if r["band_note"]:
+        out.append("  " + r["band_note"])
+    out += ["", "  Read it this way: perfect knowledge is worth almost nothing here."]
     return "\n".join(out)
 
 

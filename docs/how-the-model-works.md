@@ -194,15 +194,30 @@ random ticket. Perfect knowledge is worth **+0.023** of a k/6 point.
 
 Simulation adds the part that matters — the **noise band**. Over 130 draws even a
 perfect model lands anywhere in [0.0487, 0.0821]; over 13 draws, [0.0128,
-0.1282]. Each predictor is judged against a band for *its own* sample size, and
-every one sits inside its band.
+0.1282]. Each predictor is judged against a band for *its own* sample size. As of
+2026-12-24, 13 of 15 sit inside their band, 2 below it and none above.
 
 ### p-values, and the trap — `run.py ceiling`
 
-Each predictor also gets p = P(a skill-free random ticket scores this well).
-One strategy scored **p = 0.0125** — by the usual α = 0.05 that reads as a
-discovery. But it is the best of **13** predictors, and correcting for that gives
-**Šidák p = 0.151**. Test enough candidates and one always looks gifted.
+Each predictor also gets two p-values, one per question:
+
+- **p random** = P(a skill-free random ticket scores at least this well). A model
+  that merely knows the fixed position law is *expected* to beat a random ticket,
+  so a small value here is not evidence that anything predicts draws.
+- **p law** = P(a player of the law's best ticket scores at least this well).
+  This is what knowing the law already buys. Only beating it would be a discovery.
+
+Each comparison has its own Šidák correction over all predictors. Power 6/55 as of
+2026-12-24, **15** predictors:
+
+| comparison | best raw p | Šidák p |
+|---|---:|---:|
+| against a random ticket | 0.026 | 0.33 |
+| against what the law allows | 0.39 | 0.999 |
+
+The 0.026 reads as a discovery by the usual α = 0.05, until you count that it is
+the best of 15 tries. Test enough candidates and one always looks gifted. These
+figures move with every draw; `run.py ceiling` prints the current ones.
 
 ### Does the grid match theory? — `run.py residual`
 

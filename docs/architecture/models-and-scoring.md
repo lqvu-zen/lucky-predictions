@@ -14,6 +14,7 @@ A regression model turns its output into a ticket through [`decode`](../../src/m
 - **Scoring is by draw date.** An entry whose `target_date` never gets a result stays pending.
 - **One entry per game, model and target date.** [`pending_keys`](../../src/ml/ledger.py) is what stops a second run logging duplicates.
 - **Consensus is logged last.** It votes over the unscored entries already logged for that draw.
+- **Compare exact scores.** Rounded scorecard fields are for display; `pos_hits_total` is for tests. A rounded score loses its ties with the simulated ones.
 - **The joint model is pure Python.** The dashboard and daily report import it without the `ml` extra.
 
 ## Recipe
@@ -28,7 +29,7 @@ To add a predictor:
 ## Gotchas
 
 - **The leaderboard is mostly luck.** Judge a model change by [`law_pos_score`](../../src/ml/decode.py), not by realized score over a few dozen draws.
-- **More predictors raise the odds of a false "winner".** The ceiling card corrects for the number compared.
+- **More predictors raise the odds of a false "winner".** [`with_observed`](../../src/ml/ceiling.py) corrects for the number compared and makes two comparisons: against a random ticket, and against a player of the law's best ticket. Only beating the second is a discovery; knowing the fixed law is enough to beat the first.
 
 ## Flagged / unverified
 
