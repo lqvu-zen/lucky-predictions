@@ -161,6 +161,27 @@ def test_the_row_text_says_whether_the_lines_fit(name, fits):
             == f"fresh shuffle every {fits} lines; no repeats within a batch")
 
 
+@pytest.mark.parametrize("lines, detail", [
+    (7, "all 7 lines from 7 numbers (bao 7)"),
+    (10, "10 of the 28 lines from 8 numbers"),
+])
+def test_the_wheel_row_says_whether_the_wheel_is_full(lines, detail):
+    assert _way(portfolio.compare(config.POWER_655, lines), "wheel")["detail"] == detail
+
+
+def test_wheel_lines_are_in_colexicographic_order():
+    assert portfolio.wheel_lines(config.POWER_655, 8) == [
+        [1, 2, 3, 4, 5, 6],
+        [1, 2, 3, 4, 5, 7],
+        [1, 2, 3, 4, 6, 7],
+        [1, 2, 3, 5, 6, 7],
+        [1, 2, 4, 5, 6, 7],
+        [1, 3, 4, 5, 6, 7],
+        [2, 3, 4, 5, 6, 7],
+        [1, 2, 3, 4, 5, 8],
+    ]
+
+
 @pytest.mark.parametrize("lines", ["0", "29"])
 def test_a_count_out_of_range_is_refused(lines):
     assert _run("power_655", "--lines", lines).returncode == 2
@@ -177,6 +198,7 @@ def test_the_page_payload_and_card_carry_the_comparison(monkeypatch):
 
     template = dashboard.HTML_TEMPLATE
     assert "${linesCard}" in template
+    assert "wireLines(k);" in template.split("function markScrollers", 1)[0]
     assert "d.portfolio" in template.split("let linesCard", 1)[1].split("let resCard", 1)[0]
     script = template.split("function wireLines", 1)[1].split("function drawChart", 1)[0]
     for field in ("r.net_ev", "r.p_any", "c.verdict"):
