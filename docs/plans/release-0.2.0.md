@@ -105,6 +105,8 @@ Behaviour map: a new ST entry on W and CLI; PA-05 still holds.
 **Needs** 3.
 **Done when** tests show that skill-free predictors reach 20 in at most about 5% of simulated histories even when checked after every draw, that a planted cheating predictor is caught, and that a player of the law's optimal ticket is not caught by the ceiling line; a test pins R1 for this card; the CLI command and the W card show both lines and say what they mean; the new ST entry names the tests; the roadmap lists the item as shipped.
 
+**Tried:** 2026-12-24: built the approved design (132 passed; left uncommitted in the working folder: `src/ml/evalue.py`, `tests/test_evalue.py` and edits to `run.py`, `src/dashboard.py`, four docs, `CLAUDE.md`, `README.md`); review found the design's `lone_note` wording untrue: on 6/45 it says 8 predictors reaching 20 but not 440 is expected now and then with 22 bets, though all 8 are on the random line, where knowing the position law explains it and several share tickets. Left: the maintainer's wording, the README test count (97 to 110), a test for the sort by date, re-review. The design is at `C:\Users\Admin\AppData\Local\Temp\claude\s\888344927986\scratchpad\step4-plan.md` (temporary).
+
 ### 5 — Several lines at once
 
 _Added 2026-12-24 from the maintainer's decision (brainstorm on improving the algorithms)._
@@ -201,7 +203,7 @@ Behaviour map: TK-06 gains the CLI surface.
 | 1 Daily push with uncommitted edits | done 2026-12-24 (0266c59): `daily.bat` pulls with `--autostash`; test and PA-06 added; CI green; needs a human: check `logs/daily.log` after a run with an uncommitted edit |
 | 2 False "significant" on the ceiling card | done 2026-12-24 (c78be03 scoring, CLI and docs; c9bc530 the card): exact scores, random and law comparisons stated separately; 8 tests, ST-05 and an escape line; CI green; models as the board sets them, no mismatch |
 | 3 One track record per algorithm | done 2026-12-24 (49f8cce, d4129b9): tickets carry an algorithm number, current and older records apart, `bf` and `backfill` in neither; `fun-overdue` restarts; 8 test functions, TK-02 to TK-04; CI red on 49f8cce (reworded comment), green on d4129b9; needs a human: look at the live page after the next daily run; follow-ups: "no record yet" label beside an older record, `test_scoring.py` needs the `ml` extra to collect; models as the board sets them, no mismatch |
-| 4 Bet against chance | in progress (2026-12-24 15:38) |
+| 4 Bet against chance | stopped (2026-12-24 16:03): plan-mandated defect: the designed note on predictors short of the corrected bar gives the wrong reason on real 6/45 data; the maintainer's wording, a README count and a re-review are left; models as the board sets them, no mismatch; see Tried |
 | 5 Several lines at once | — |
 | 6 Two different for-fun tickets for one draw | done 2026-12-24 (28d635a): logged for-fun and model-pick tickets shown, "overdue" counts from the last draw; 5 test functions, TK-06 and an escape line; CI green; needs a human: look at the rendered for-fun card and map; follow-ups: "Most overdue" uses local time, the unlogged model pick and the daily report still recompute; models as the board sets them, no mismatch |
 | 7 Leftovers of the dashboard redesign | — |
