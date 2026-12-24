@@ -18,14 +18,18 @@ To add a card:
 
 1. Compute a JSON-serialisable summary in its own module.
 2. Add the key in [`_product_payload`](../../src/dashboard.py), with a best-effort wrapper if it can fail.
-3. Build the card's markup in the template script, guarded on the key, and place it in the panel.
-4. For a chart, add a draw function and call it both on load and in [`activate`](../../src/dashboard.py).
+3. Build the card's markup in the template script, guarded on the key, and place it in the panel, inside its section: the section bar links to the first card of each section by id, and a link whose card is missing is removed.
+4. Give captions the `note` class. Tables are wrapped in a sideways scroller after the panel is appended, so the card's markup needs nothing for that.
+5. For a chart, add a draw function and call it both on load and in [`activate`](../../src/dashboard.py).
 
 ## Gotchas
 
 - **A failing analysis disappears silently.** The wrappers such as [`_ceiling_summary`](../../src/dashboard.py) return nothing on any error, so a missing card means: run that module's own command to see the traceback.
 - **The template is a raw string with `__DATA__`-style placeholders**, not an f-string; JavaScript braces stay single.
 - **A hidden tab's chart is not drawn until the tab is opened.**
+- **Never put `overflow-x:hidden` on `body` or `.wrap`.** It hides a layout that is too wide instead of fixing it, and can break the sticky section bar.
+- **Trend lines start at a predictor's 10th scored draw**, so a running mean over one or two draws does not set the axis. With no series that long, the card is left out.
+- **[`markScrollers`](../../src/dashboard.py) runs on load and on tab activation.** A hidden panel measures zero, so it cannot tell there what overflows.
 
 ## Flagged / unverified
 

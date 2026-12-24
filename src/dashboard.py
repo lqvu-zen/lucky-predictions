@@ -181,13 +181,13 @@ HTML_TEMPLATE = r"""<!doctype html>
   :root{
     --bg:#0b0f1a; --bg2:#0e1524;
     --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.09);
-    --ink:#eef2fb; --muted:#93a0bd; --faint:#5f6b85;
+    --ink:#eef2fb; --muted:#93a0bd; --faint:#8592b0;
     --gold:#f7c948; --gold2:#ff9f1c;
     --hot:#ff5d6c; --cold:#4da6ff; --mint:#37e0a6; --violet:#9b6dff;
     --line:rgba(255,255,255,.08);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth; scroll-padding-top:70px}
   body{
     margin:0; color:var(--ink);
     font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
@@ -220,7 +220,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 
   /* tabs */
   .tabs{display:flex; gap:10px; margin:22px 0 4px}
-  .tab{padding:11px 20px; border-radius:14px; cursor:pointer; font-weight:600; font-size:14px;
+  .tab{padding:11px 20px; min-height:44px; border-radius:14px; cursor:pointer; font-weight:600; font-size:16px;
     color:var(--muted); background:var(--card); border:1px solid var(--card-brd); transition:.18s}
   .tab:hover{color:var(--ink); transform:translateY(-1px)}
   .tab.active{color:#12151d;
@@ -235,14 +235,31 @@ HTML_TEMPLATE = r"""<!doctype html>
   .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-top:18px}
   .kpi{background:var(--card); border:1px solid var(--card-brd); border-radius:16px; padding:16px 18px;
     backdrop-filter:blur(8px)}
-  .kpi .l{font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--faint)}
+  .kpi .l{font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--faint)}
   .kpi .n{font-family:"Space Grotesk"; font-size:24px; font-weight:700; margin-top:6px}
   .kpi .n.small{font-size:16px}
 
   /* cards grid */
   .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:16px}
   .card{background:var(--card); border:1px solid var(--card-brd); border-radius:18px; padding:18px 20px;
-    backdrop-filter:blur(8px)}
+    backdrop-filter:blur(8px); min-width:0}
+  .note{margin:8px 0 0; color:var(--muted); font-size:13.5px; line-height:1.5; max-width:75ch}
+  .secnav{display:flex; gap:8px; margin-top:16px; padding:4px; overflow-x:auto; position:sticky; top:0; z-index:2;
+    background:var(--bg2); border:1px solid var(--card-brd); border-radius:14px}
+  .secnav a{flex:0 0 auto; display:inline-flex; align-items:center; min-height:44px; padding:0 8px;
+    border-radius:8px; color:var(--muted); font-size:13.5px; white-space:nowrap}
+  .secnav a{scroll-margin-top:-70px}
+  .secnav a:hover{color:var(--ink)}
+  .tickets{display:flex; flex-direction:column; gap:16px}
+  .card.tickets h3{margin:0}
+  .tickets .balls{margin-top:8px}
+  .tklist{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:8px 24px}
+  .tkrow{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
+  .tkrow .tk{margin-left:auto}
+  .tkname{min-width:0; overflow-wrap:anywhere; font-weight:600}
+  .tkbadge{display:block; color:var(--faint); font-size:12px; font-weight:400}
+  .fill{display:flex; flex-direction:column}
+  .fill .chartbox{flex:1 0 300px}
   .card h3{margin:0 0 14px; font-size:12px; text-transform:uppercase; letter-spacing:.9px; color:var(--muted);
     display:flex; align-items:center; gap:8px}
   .card h3 .ic{width:8px;height:8px;border-radius:50%}
@@ -265,47 +282,51 @@ HTML_TEMPLATE = r"""<!doctype html>
 
   /* heatmap */
   .heat{display:grid; grid-template-columns:repeat(11,1fr); gap:7px}
-  @media(max-width:820px){.heat{grid-template-columns:repeat(9,1fr)}}
   .cell{aspect-ratio:1; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    font-size:13px; font-weight:600; color:#0b0f1a; position:relative; border:1px solid rgba(255,255,255,.08)}
-  .cell small{font-size:9px; opacity:.7; font-weight:600}
-  .legend{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:11px; color:var(--muted)}
+    font-size:13px; font-weight:600; line-height:1.1; position:relative; border:1px solid rgba(255,255,255,.08)}
+  .cell small{font-size:12px; font-weight:600}
+  .legend{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12px; color:var(--muted)}
   .legend .bar{flex:1; height:8px; border-radius:6px;
     background:linear-gradient(90deg,#2b4a7a,#4da6ff,#37e0a6,#f7c948,#ff5d6c)}
   /* consensus numbers */
   .cnums{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px}
   .cnum{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
-    width:40px; height:42px; border-radius:10px; font-weight:700; color:#0b0f1a; font-size:14px;
+    width:40px; height:42px; border-radius:10px; font-weight:700; font-size:14px; line-height:1.1;
     font-family:"Space Grotesk"}
-  .cnum small{font-size:9px; opacity:.8; font-weight:600}
+  .cnum small{font-size:12px; font-weight:600}
   /* joint number x position heatmap */
   .jrow{display:flex; align-items:center; gap:8px; margin-bottom:3px}
-  .jlab{width:26px; text-align:right; font-size:11px; color:var(--muted); font-family:"Space Grotesk"}
-  .jline{display:grid; flex:1; gap:1px}
+  .jlab{width:26px; text-align:right; font-size:12px; color:var(--muted); font-family:"Space Grotesk"}
+  .jline{display:grid; flex:1; min-width:0; gap:1px}
   .jcell{height:16px; border-radius:2px}
-  .jaxis{display:flex; justify-content:space-between; font-size:10px; color:var(--faint); margin:5px 0 0 34px}
+  .jpk{flex:0 0 60px; font-size:12px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .jaxis{display:flex; justify-content:space-between; font-size:12px; color:var(--faint); margin:5px 68px 0 34px}
   /* prediction history */
   .hscroll{max-height:420px; overflow-y:auto; margin:2px -4px 10px 0; padding-right:8px}
-  .hscroll::-webkit-scrollbar{width:8px}
-  .hscroll::-webkit-scrollbar-thumb{background:var(--card-brd); border-radius:8px}
+  .tscroll{overflow-x:auto}
+  .hscroll::-webkit-scrollbar,.tscroll::-webkit-scrollbar,.secnav::-webkit-scrollbar{width:8px; height:8px}
+  .hscroll::-webkit-scrollbar-thumb,.tscroll::-webkit-scrollbar-thumb,.secnav::-webkit-scrollbar-thumb{background:var(--card-brd); border-radius:8px}
   .hdraw{border:1px solid var(--card-brd); border-radius:12px; padding:12px 14px; margin-bottom:12px}
   .hhead{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px}
   .hdate{font-family:"Space Grotesk"; font-weight:700; font-size:13px}
   .tk{display:inline-flex; gap:3px}
   .tkb{display:inline-flex; align-items:center; justify-content:center; width:24px; height:22px;
-    border-radius:5px; font-size:11px; font-weight:700; background:#20293b; color:var(--muted); border:1px solid var(--line)}
-  .tkb.x{background:var(--mint); color:#08110c}          /* correct pos */
-  .tkb.o{background:rgba(247,201,72,.22); color:var(--gold); border-color:rgba(247,201,72,.4)} /* right number */
+    border-radius:5px; font-size:12px; font-weight:700; background:#20293b; color:var(--muted); border:1px solid var(--line)}
+  .tkb.x{background:var(--mint); color:#08110c; border-color:var(--mint)}
+  .tkb.o{background:transparent; color:var(--gold); border:1px dashed var(--gold)}
   .htab{width:100%; border-collapse:collapse; font-size:12px}
   .htab td{padding:4px 6px; border-bottom:1px solid var(--line)}
   .htab td:first-child{color:var(--muted); white-space:nowrap}
   .sc{font-family:"Space Grotesk"; font-weight:700}
 
   /* lists */
-  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; font-variant-numeric:tabular-nums}
   td,th{padding:8px 6px; text-align:left; border-bottom:1px solid var(--line)}
+  td.sc,th.sc{text-align:right}
+  .n2 td:nth-child(n+2),.n2 th:nth-child(n+2),.n3 td:nth-child(n+3),.n3 th:nth-child(n+3){text-align:right}
+  .n3 td:nth-child(2){white-space:nowrap}
   tr:last-child td{border-bottom:none}
-  th{color:var(--faint); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.6px}
+  th{color:var(--faint); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.6px}
   .num{display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px;
     font-family:"Space Grotesk"; font-weight:700; font-size:13px}
   .num.hot{background:rgba(255,93,108,.16); color:#ff8a95; border:1px solid rgba(255,93,108,.3)}
@@ -316,12 +337,40 @@ HTML_TEMPLATE = r"""<!doctype html>
   /* predictions */
   .pred{display:flex; flex-direction:column; gap:12px}
   .pred .row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .pred .tag{width:84px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted)}
+  .pred .tag{width:auto; min-width:84px; white-space:nowrap; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:var(--muted)}
   .recent-nums{font-family:"Space Grotesk"; letter-spacing:1px; font-weight:600}
   .recent-nums .b{color:var(--gold)}
 
   footer{margin-top:30px; text-align:center; color:var(--faint); font-size:12px}
   a{color:var(--cold); text-decoration:none}
+
+  .evin{width:56px; height:44px; padding:0 8px; border-radius:8px; border:1px solid var(--faint);
+    background:var(--card); color:inherit; text-align:center; font-size:16px}
+  .evbtn{height:44px; margin-left:8px; padding:0 16px; border-radius:8px; cursor:pointer;
+    border:1px solid var(--card-brd); background:var(--card); color:inherit; font-size:16px}
+  .evbtn:hover{background:var(--card-brd)}
+
+  @media(max-width:820px){
+    .wrap{padding-left:16px; padding-right:16px}
+    .card{padding:16px}
+    .hero{padding:16px}
+    .logo{width:40px; height:40px}
+    .hero h1{font-size:24px}
+    .pill{border-radius:14px}
+    .fill{display:block}
+    .heat{grid-template-columns:repeat(7,1fr)}
+    .jline{gap:0}
+    .rank,.rank tbody{display:block}
+    .rank tbody{display:grid; grid-template-columns:1fr 1fr; column-gap:16px}
+    .rank tr{display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line)}
+    .rank td{padding:8px 0; border:none}
+    .rank td:last-child{flex:1}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important; transition:none!important}
+    .tab:hover{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -337,7 +386,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     <div class="pill"><span class="dot"></span>Lottery draws are random — stats describe the past and can't predict the future. For fun only.</div>
   </div>
 
-  <div class="tabs" id="tabs"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Game"></div>
   <div id="main"></div>
 
   <footer>Built with the lucky-predictions project · numbers are for entertainment, not advice.</footer>
@@ -347,6 +396,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 const DATA = __DATA__;
 const keys = Object.keys(DATA);
 const charts = {};
+if(window.Chart && window.matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation=false;
 
 const pad = n => String(n).padStart(2,'0');
 function vnd(x){
@@ -368,6 +418,9 @@ function heatColor(t){
   const a = stops[i], b = stops[Math.min(i+1,stops.length-1)];
   const c = a.map((v,k)=>Math.round(v+(b[k]-v)*f));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+function heatInk(t){
+  return t < 0.125 ? '#fff' : '#000';
 }
 function rowsTable(list, cls, unit){
   const max = Math.max(...list.map(x=>x[1]),1);
@@ -397,6 +450,7 @@ keys.forEach((k,idx)=>{
   const d = DATA[k];
   const btn = document.createElement('button');
   btn.className='tab'+(idx===0?' active':''); btn.textContent=d.label;
+  btn.setAttribute('aria-pressed', String(idx===0));
   btn.onclick=()=>activate(k); tabs.appendChild(btn);
 
   const p=document.createElement('div');
@@ -408,9 +462,8 @@ keys.forEach((k,idx)=>{
   const fmin = Math.min(...d.freq_values), fmax = Math.max(...d.freq_values);
   const heat = d.freq_labels.map((n,i)=>{
     const v=d.freq_values[i], t=(v-fmin)/((fmax-fmin)||1);
-    const bright = t>0.55;
     return `<div class="cell" title="Number ${n}: drawn ${v} times"
-      style="background:${heatColor(t)};color:${bright?'#0b0f1a':'#0b0f1a'}">${pad(n)}<small>${v}</small></div>`;
+      style="background:${heatColor(t)};color:${heatInk(t)}">${pad(n)}<small>${v}</small></div>`;
   }).join('');
 
   const predRows = Object.entries(d.predictions||{}).map(([s,line])=>
@@ -419,7 +472,6 @@ keys.forEach((k,idx)=>{
   let mlCard = '';
   if(d.ml){
     const m = d.ml;
-    const np = m.next_prediction;
     // leaderboard: rank every predictor by the k/6 position score, then hits
     // expected k/6 under the exact law, as a share of the best possible
     const ceil = m.pos_baseline_score || 0;
@@ -430,57 +482,67 @@ keys.forEach((k,idx)=>{
     const rows = ranked.map(([k,v],i)=>{
       const isC = k==='consensus';
       const lead = i===0 ? 'style="background:rgba(55,224,166,.10)"' : (isC?'style="background:rgba(247,201,72,.10)"':'');
-      const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
       const pct = (v.mean_pos_score*100).toFixed(1);
-      return `<tr ${lead}><td>${medal}</td><td>${isC?'⭐ ':''}<b${isC?' style="color:var(--gold)"':''}>${k}</b></td><td>${v.scored}</td>
+      return `<tr ${lead}><td>${i+1}.</td><td><b${isC?' style="color:var(--gold)"':''}>${k}</b></td><td>${v.scored}</td>
         <td><b>${v.mean_pos_score.toFixed(3)}</b> <span style="color:var(--faint)">(${pct}%)</span></td>
         <td>${expCell(v.law_pos_score)}</td>
         <td style="color:var(--muted)">${v.mean_hits.toFixed(2)}</td>
         <td style="color:var(--faint)">${v.best_pos_hits}/6</td></tr>`;
     }).join('');
-    // order next-draw tickets by track record: best k/6, then how often it hit
-    // that best (falls back to plain key order for older scorecards)
-    const npOrder = (np && np.model_order) ? np.model_order : (np ? Object.keys(np.by_model) : []);
-    const npStats = (np && np.model_stats) ? np.model_stats : {};
-    const nextLines = np ? npOrder.map((k,i)=>{
-        const line = np.by_model[k]; if(!line) return '';
-        const st = npStats[k];
-        const law = (np.law_scores||{})[k];
-        const exp = (law!=null && ceil) ? ` · exp ${Math.round(100*law/ceil)}%` : '';
-        const badge = st
-          ? `<span style="color:var(--faint);font-size:11px;margin-left:6px" title="best ${st.best_pos_hits}/6, reached ${st.best_pos_count}x over ${st.scored} scored draws; exp = this ticket's expected k/6 as a share of the best possible">${st.best_pos_hits}/6 &times;${st.best_pos_count}${exp}</span>`
-          : `<span style="color:var(--faint);font-size:11px;margin-left:6px">no record yet${exp}</span>`;
-        const top = (i===0 && st) ? ' style="background:rgba(55,224,166,.10)"' : '';
-        return `<div class="row"${top}><div class="tag">${k}${badge}</div>${balls(line,null,true)}</div>`;
-      }).join('') : '';
     const scored = m.total_scored||0;
     mlCard = `
-      <div class="card col12">
+      <div class="card col12" id="${k}-record">
         <h3><span class="ic" style="background:var(--violet)"></span>Leaderboard ${scored?`· ${scored} predictions scored`:'· awaiting first results'}</h3>
-        ${rows ? `<table><thead><tr><th>#</th><th>Predictor</th><th>Scored</th><th>Score (k/6)</th><th>Expected</th><th>Hits</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table>
-          <div style="color:var(--faint);font-size:11px;margin-top:10px"><b>Score = k / 6</b>, where k = correct number at the correct sorted position, averaged over scored draws (e.g. actual 1-2-3-4-5-6 vs guess 1-19-29-37-36-55 scores 1/6 ≈ 0.167). Best-possible if you always guessed each position's mode ≈ <b>${(m.pos_baseline_score||0).toFixed(3)}</b>. <b>Expected</b> = the same score with the luck removed: each logged ticket graded by the exact position law, as a share of that best possible. It is the number that shows whether a change to a model helped — Score needs thousands of draws to say the same. Hits = number overlap. The leader is luck: over enough draws every predictor converges — there is no real edge.</div>`
+        ${rows ? `<table class="n3"><thead><tr><th>#</th><th>Predictor</th><th>Scored</th><th>Score (k/6)</th><th>Expected</th><th>Hits</th><th>Best</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="note"><b>Score = k / 6</b>, where k = correct number at the correct sorted position, averaged over scored draws (e.g. actual 1-2-3-4-5-6 vs guess 1-19-29-37-36-55 scores 1/6 ≈ 0.167). Best-possible if you always guessed each position's mode ≈ <b>${(m.pos_baseline_score||0).toFixed(3)}</b>. <b>Expected</b> = the same score with the luck removed: each logged ticket graded by the exact position law, as a share of that best possible. It is the number that shows whether a change to a model helped — Score needs thousands of draws to say the same. Hits = number overlap. The leader is luck: over enough draws every predictor converges — there is no real edge.</div>`
           : `<div style="color:var(--muted);font-size:13px">No predictions scored yet. After the next draw is crawled and scored, the ranking appears here.</div>`}
-        ${np && np.consensus ? (()=>{
-          const maxV = np.consensus[0][1];
-          const chips = np.consensus.slice(0,12).map(([num,c])=>
-            `<span class="cnum" style="background:${heatColor(c/maxV)}" title="${c} of ${np.n_models} predictors">${pad(num)}<small>${c}</small></span>`).join('');
-          return `<h3 style="margin-top:18px"><span class="ic" style="background:var(--gold)"></span>Consensus for next draw · ${np.target_date}</h3>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Consensus ticket (votes per position): ${balls(np.consensus_ticket,null,true)}</div>
-            <div class="cnums">${chips}</div>
-            <div style="color:var(--faint);font-size:11px;margin-top:8px">Numbers the most predictors (of ${np.n_models}) agree on; the small figure is the vote count. The ticket counts votes per <i>position</i> (number v at sorted spot p), since that is what the score grades. Consensus is just aggregation — it still can't beat the odds.</div>`;
-        })() : ''}
-        ${np ? `<h3 style="margin-top:18px"><span class="ic" style="background:var(--mint)"></span>Each predictor · ${np.target_date}</h3><div class="pred">${nextLines}</div>
-          <div style="color:var(--faint);font-size:11px;margin-top:8px">Ordered by track record: highest best-ever k/6 first, then how many times that best was reached. The badge reads best/6 &times; times. Ordering is cosmetic — a predictor's past position-accuracy says nothing about the next draw. <i>exp</i> = this ticket's expected score as a share of the best possible.</div>` : ''}
+      </div>`;
+  }
+
+  let nextCard = '';
+  if(d.ml && d.ml.next_prediction){
+    const np = d.ml.next_prediction;
+    const ceil = d.ml.pos_baseline_score || 0;
+    const npOrder = np.model_order || Object.keys(np.by_model);
+    const npStats = np.model_stats || {};
+    const badge = m => {
+      const st = npStats[m];
+      const law = (np.law_scores||{})[m];
+      const exp = (law!=null && ceil) ? ` · exp ${Math.round(100*law/ceil)}%` : '';
+      return st
+        ? `<span class="tkbadge" title="best ${st.best_pos_hits}/6, reached ${st.best_pos_count}x over ${st.scored} scored draws; exp = this ticket's expected k/6 as a share of the best possible">${st.best_pos_hits}/6 &times;${st.best_pos_count}${exp}</span>`
+        : `<span class="tkbadge">no record yet${exp}</span>`;
+    };
+    const tickets = npOrder.filter(m=>m!=='consensus' && np.by_model[m]).map(m=>
+      `<div class="tkrow"><div class="tkname">${m}${badge(m)}</div>${ticketBalls(np.by_model[m], [])}</div>`).join('');
+    let consensus = '';
+    if(np.consensus && np.consensus.length){
+      const maxV = np.consensus[0][1];
+      const chips = np.consensus.slice(0,12).map(([num,c])=>
+        `<span class="cnum" style="background:${heatColor(c/maxV)};color:${heatInk(c/maxV)}" title="${c} of ${np.n_models} predictors">${pad(num)}<small>${c}</small></span>`).join('');
+      consensus = `
+        <div><div class="tkname" style="color:var(--gold)">Consensus ticket (votes per position)${badge('consensus')}</div>${balls(np.consensus_ticket,null)}</div>
+        <div><div class="cnums">${chips}</div>
+          <div class="note">Numbers the most predictors (of ${np.n_models}) agree on; the small figure is the vote count. The ticket counts votes per <i>position</i> (number v at sorted spot p), since that is what the score grades. Consensus is just aggregation — it still can't beat the odds.</div></div>`;
+    }
+    nextCard = `
+      <div class="card col12 tickets" id="${k}-next">
+        <h3><span class="ic" style="background:var(--gold)"></span>Tickets for the draw of ${np.target_date}${np.target_date < d.next_draw ? ' · awaiting result' : ''}</h3>
+        ${consensus}
+        <h3><span class="ic" style="background:var(--mint)"></span>Each predictor</h3>
+        <div><div class="tklist">${tickets}</div>
+          <div class="note">Ordered by track record: highest best-ever k/6 first, then how many times that best was reached. The badge reads best/6 &times; times. Ordering is cosmetic — a predictor's past position-accuracy says nothing about the next draw. <i>exp</i> = this ticket's expected score as a share of the best possible.</div></div>
       </div>`;
   }
 
   let trendCard = '';
-  if(d.ml && d.ml.trend && (d.ml.trend.labels||[]).length>1){
+  if(d.ml && d.ml.trend && (d.ml.trend.labels||[]).length>1
+     && Object.values(d.ml.trend.series||{}).some(a=>a.filter(v=>v!=null).length>=10)){
     trendCard = `
       <div class="card col12">
         <h3><span class="ic" style="background:var(--cold)"></span>Accuracy trend · running score (k/6) over draws</h3>
         <div class="chartbox"><canvas id="trend-${k}"></canvas></div>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">Each predictor's running mean position-score as draws accumulate. They wobble early, then converge toward the dashed mode-baseline (${(d.ml.pos_baseline_score||0).toFixed(3)}) — the "leader" keeps changing, which is exactly what no-edge looks like.</div>
+        <div class="note">Each predictor's running mean position-score as draws accumulate: gold is the consensus, violet the models, blue the for-fun lines. A line starts after 10 scored draws. Over few draws, luck can put a line above the grey dashed best-possible line (${(d.ml.pos_baseline_score||0).toFixed(3)}); over many draws, each settles at or below it. The "leader" keeps changing, which is exactly what no-edge looks like.</div>
       </div>`;
   }
 
@@ -491,13 +553,13 @@ keys.forEach((k,idx)=>{
       const rows = h.preds.map(pr=>{
         const isC = pr.model==='consensus';
         return `<tr ${isC?'style="background:rgba(247,201,72,.14)"':''}>
-        <td>${isC?'⭐ ':''}<b${isC?' style="color:var(--gold)"':'' }>${pr.model}</b></td>
+        <td><b${isC?' style="color:var(--gold)"':'' }>${pr.model}</b></td>
         <td>${ticketBalls(pr.ticket, h.actual)}</td>
         <td class="sc">${pr.pos}/${k}</td>
         <td style="color:var(--muted)">${pr.hits} hits</td></tr>`;}).join('');
       return `<div class="hdraw">
         <div class="hhead"><span class="hdate">${h.date}</span>
-          <span style="color:var(--faint);font-size:11px">actual</span>${balls(h.actual,null,true)}</div>
+          <span style="color:var(--faint);font-size:12px">actual</span>${balls(h.actual,null,true)}</div>
         <table class="htab"><tbody>${rows}</tbody></table>
       </div>`;
     }).join('');
@@ -505,7 +567,7 @@ keys.forEach((k,idx)=>{
       <div class="card col12">
         <h3><span class="ic" style="background:var(--gold)"></span>Past predictions vs actual result</h3>
         <div class="hscroll">${draws}</div>
-        <div style="color:var(--faint);font-size:11px">
+        <div class="note">
           <span style="color:var(--mint)">green</span> = correct number at the correct sorted position ·
           <span style="color:var(--gold)">amber</span> = right number, wrong position · score = correct-position / 6.
         </div>
@@ -522,7 +584,9 @@ keys.forEach((k,idx)=>{
         const v=gt[pp][i];
         line+=`<div class="jcell" title="number ${i+1} at position p${pp+1}: ${(v*100).toFixed(1)}%" style="background:${heatColor(v/mx)}"></div>`;
       }
-      rows+=`<div class="jrow"><div class="jlab">p${pp+1}</div><div class="jline" style="grid-template-columns:repeat(${N},1fr)">${line}</div></div>`;
+      const top=gt[pp].indexOf(Math.max(...gt[pp]));
+      const peak=`${pad(top+1)} · ${Math.round(gt[pp][top]*100)}%`;
+      rows+=`<div class="jrow"><div class="jlab">p${pp+1}</div><div class="jline" role="img" aria-label="Position p${pp+1} peaks at ${peak}" style="grid-template-columns:repeat(${N},1fr)">${line}</div><div class="jpk">${peak}</div></div>`;
     }
     jointCard=`
       <div class="card col12">
@@ -530,7 +594,7 @@ keys.forEach((k,idx)=>{
         ${rows}
         <div class="jaxis"><span>number 1</span><span>${N}</span></div>
         <div class="row" style="margin-top:14px"><div class="tag">model pick</div>${balls(d.joint.ticket,null,true)}</div>
-        <div style="color:var(--faint);font-size:11px;margin-top:10px">Each row is one ordered position's distribution over the numbers. The diagonal band is the order-statistic law of a random draw — identical every time, so it's the best view but carries no edge.</div>
+        <div class="note">Each row is one ordered position's distribution over the numbers. The diagonal band is the order-statistic law of a random draw — identical every time, so it's the best view but carries no edge.</div>
       </div>`;
   }
 
@@ -539,7 +603,7 @@ keys.forEach((k,idx)=>{
     const j = d.jackpot;
     const bil = n => (n/1e9).toFixed(0)+'B';
     jackCard = `
-      <div class="card col12">
+      <div class="card col12" id="${k}-money">
         <h3><span class="ic" style="background:var(--gold)"></span>How long to win the jackpot?</h3>
         <div class="kpis">
           <div class="kpi"><div class="l">Odds per line</div><div class="n small">1 in ${j.one_in.toLocaleString()}</div></div>
@@ -547,7 +611,7 @@ keys.forEach((k,idx)=>{
           <div class="kpi"><div class="l">Expected spend to win once</div><div class="n small">${bil(j.expected_cost)} VND</div></div>
           <div class="kpi"><div class="l">vs the jackpot</div><div class="n">${j.cost_vs_jackpot}×</div></div>
         </div>
-        <div style="color:var(--faint);font-size:11px;margin-top:10px">Buying one line every draw, you'd wait ~${j.expected_years.toLocaleString()} years and spend ~${bil(j.expected_cost)} VND to win the jackpot once on average — about <b>${j.cost_vs_jackpot}×</b> the prize itself. You're ~<b>${j.lightning_ratio}×</b> more likely to be struck by lightning this year than to win with a single line.</div>
+        <div class="note">Buying one line every draw, you'd wait ~${j.expected_years.toLocaleString()} years and spend ~${bil(j.expected_cost)} VND to win the jackpot once on average — about <b>${j.cost_vs_jackpot}×</b> the prize itself. You're ~<b>${j.lightning_ratio}×</b> more likely to be struck by lightning this year than to win with a single line.</div>
       </div>`;
   }
 
@@ -568,24 +632,24 @@ keys.forEach((k,idx)=>{
       if(rr.length){
         const vnd = n => (n/1e3).toFixed(0)+'k';
         realTable = `<h3 style="margin-top:18px"><span class="ic" style="background:var(--gold)"></span>Real P/L to date · every predictor (${d.ml.total_scored} scored)</h3>
-          <table><thead><tr><th>Predictor</th><th>Draws</th><th>Spent</th><th>Won</th><th>Net</th><th>Return</th></tr></thead><tbody>`
+          <table class="n2"><thead><tr><th>Predictor</th><th>Draws</th><th>Spent</th><th>Won</th><th>Net</th><th>Return</th></tr></thead><tbody>`
           + rr.map(([m,v])=>`<tr ${m==='consensus'?'style="background:rgba(247,201,72,.10)"':''}>
-              <td>${m==='consensus'?'⭐ ':''}<b>${m}</b></td><td>${v.scored}</td>
+              <td><b>${m}</b></td><td>${v.scored}</td>
               <td>${vnd(v.spent)}</td><td>${vnd(v.won)}</td>
               <td class="sc" style="color:${v.net<0?'var(--hot)':'var(--mint)'}">${vnd(v.net)}</td>
               <td style="color:${v.return_pct<0?'var(--hot)':'var(--mint)'}">${v.return_pct}%</td></tr>`).join('')
           + `</tbody></table>
-          <div style="color:var(--faint);font-size:11px;margin-top:6px">Real out-of-sample results from each logged prediction (models, fun lines, and consensus). Grows with every draw.</div>`;
+          <div class="note">Real out-of-sample results from each logged prediction (models, fun lines, and consensus). Grows with every draw.</div>`;
       }
     }
     bankCard = `
       <div class="card col12">
         <h3><span class="ic" style="background:var(--hot)"></span>If you actually played every draw · bankroll</h3>
-        <div style="color:var(--faint);font-size:11px;margin-bottom:6px">Simulated over all ${b.draws.toLocaleString()} draws (representative strategies), 1 line/draw @ ${(b.cost/1000)}k VND:</div>
+        <div class="note" style="margin:0 0 8px">Simulated over all ${b.draws.toLocaleString()} draws (representative strategies), 1 line/draw @ ${(b.cost/1000)}k VND:</div>
         <div class="chartbox"><canvas id="bank-${k}"></canvas></div>
-        <table style="margin-top:12px"><thead><tr><th>Strategy</th><th>Spent</th><th>Won</th><th>Net</th><th>Return</th></tr></thead><tbody>${trows}</tbody></table>
+        <table class="n2" style="margin-top:12px"><thead><tr><th>Strategy</th><th>Spent</th><th>Won</th><th>Net</th><th>Return</th></tr></thead><tbody>${trows}</tbody></table>
         ${realTable}
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">Every line trends down — that's the house edge. No ticket, model or system changes it.</div>
+        <div class="note">Every line trends down — that's the house edge. No ticket, model or system changes it.</div>
       </div>`;
   }
 
@@ -594,7 +658,7 @@ keys.forEach((k,idx)=>{
     const R=d.randomness, u=R.uniformity, oe=R.odd_even, rp=R.repeats;
     const ok = u.p > 0.05;
     randCard = `
-      <div class="card col12">
+      <div class="card col12" id="${k}-random">
         <h3><span class="ic" style="background:${ok?'var(--mint)':'var(--hot)'}"></span>Is the draw actually random?</h3>
         <table><tbody>
           <tr><td>Chi-square uniformity</td><td>X² = ${u.chi2} (dof ${u.dof})</td>
@@ -602,9 +666,9 @@ keys.forEach((k,idx)=>{
           <tr><td>Odd / even balance</td><td>${oe.odd} odd · ${oe.even} even</td>
               <td class="sc">p = ${oe.p}</td></tr>
           <tr><td>Repeats vs previous draw</td><td>mean ${rp.mean_repeat}</td>
-              <td style="color:var(--muted)">expected ${rp.expected}</td></tr>
+              <td style="color:var(--muted);text-align:right">expected ${rp.expected}</td></tr>
         </tbody></table>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">Over ${R.draws.toLocaleString()} draws. A high p-value means we <b>cannot reject</b> a fair uniform draw. ${R.verdict}</div>
+        <div class="note">Over ${R.draws.toLocaleString()} draws. A high p-value means we <b>cannot reject</b> a fair uniform draw. ${R.verdict}</div>
       </div>`;
   }
 
@@ -633,7 +697,7 @@ keys.forEach((k,idx)=>{
         <h3><span class="ic" style="background:var(--violet)"></span>How much does each model really know? · log-loss</h3>
         <table><thead><tr><th>Model</th><th class="sc">Log-loss</th><th class="sc">95% CI</th><th class="sc">vs floor</th><th class="sc">Brier</th></tr></thead>
         <tbody>${body}</tbody></table>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           Instead of asking "did it guess the number", this grades the whole probability
           the model put on the number that actually landed at each position — a
           <b>proper scoring rule</b>, far less noisy than k/6. Lower is better, in nats, over ${P.tested} draws.
@@ -676,14 +740,14 @@ keys.forEach((k,idx)=>{
           <div class="kpi"><div class="l">Optimal ticket</div><div class="n small">${C.optimal_ticket.join(' · ')}</div></div>
         </div>
         ${bars ? `<table style="margin-top:12px"><thead><tr><th>Predictor</th><th class="sc">n</th><th class="sc">Score</th><th class="sc">p</th>
-          <th>Where a perfect model would land over the same n draws</th></tr></thead><tbody>${bars}</tbody></table>
-          <div style="color:var(--faint);font-size:11px;margin-top:6px">
+          <th style="min-width:180px">Where a perfect model would land over the same n draws</th></tr></thead><tbody>${bars}</tbody></table>
+          <div class="note">
             <b>p</b> = the chance a skill-free player (a random ticket) scores at least that well.
             Best p here is <b>${C.min_p.toFixed(4)}</b> — which looks impressive until you remember we are testing
             <b>${C.n_models}</b> predictors at once. Corrected for that, Šidák p = <b>${C.sidak_p.toFixed(4)}</b>:
             ${C.any_significant ? 'significant — worth investigating.' : 'nothing significant. Test enough candidates and one always looks gifted.'}
           </div>` : ''}
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           The gold line is the ceiling: the best expected k/6 anyone could reach <b>even knowing the draw law exactly</b>
           (${C.ceiling_score.toFixed(4)} vs ${C.random_score.toFixed(4)} for a random ticket — perfect knowledge is worth
           almost nothing). The grey bar is the 95% range a <i>perfect</i> model would still land in over that predictor's
@@ -712,7 +776,7 @@ keys.forEach((k,idx)=>{
         </div>
         <table style="margin-top:12px"><thead><tr><th class="sc">Lag</th><th class="sc">Shared numbers</th><th class="sc">z</th><th class="sc">p</th></tr></thead>
           <tbody>${olap}</tbody></table>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           Every other test on this page checks whether the numbers are <i>distributed</i> right. This one checks
           something they all miss: whether the past leaks into the future. A machine could produce a perfect-looking
           distribution and still always follow 7 with 23 — nothing else here would notice.
@@ -743,7 +807,7 @@ keys.forEach((k,idx)=>{
         <div class="chartbox"><canvas id="over-${k}"></canvas></div>
         <table style="margin-top:12px"><thead><tr><th class="sc">Training draws</th><th class="sc">Score on them</th>
           <th class="sc">Score on unseen</th><th class="sc">Gap</th></tr></thead><tbody>${rws}</tbody></table>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           A ticket was optimised against N past draws, then scored on ${O.n_test} draws it never saw.
           With only 10 training draws it scores <b>${O.rows[0].train_score.toFixed(4)}</b> on them —
           ${(O.rows[0].train_score/O.ceiling_score).toFixed(1)}&times; the theoretical ceiling of
@@ -766,19 +830,17 @@ keys.forEach((k,idx)=>{
        <td class="sc">${vnd(t.prize)}</td>
        <td class="sc" style="color:var(--faint)">${Math.round(t.contribution).toLocaleString()} VND</td></tr>`).join('');
     evCard = `
-      <div class="card col12">
+      <div class="card col12" id="${k}-check">
         <h3><span class="ic" style="background:var(--hot)"></span>What is your line actually worth?</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
           <span style="color:var(--muted);font-size:12px;margin-right:4px">Your ${E.main_count} numbers (1&ndash;${E.max_value}):</span>
           ${Array.from({length:E.main_count},(_,i)=>
-            `<input id="ev-${k}-${i}" type="number" min="1" max="${E.max_value}" placeholder="?"
-              style="width:56px;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
-                     background:rgba(255,255,255,.05);color:inherit;text-align:center;font-size:14px">`).join('')}
-          <button id="ev-${k}-pick" style="margin-left:6px;padding:6px 12px;border-radius:8px;cursor:pointer;
-            border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;font-size:12px">Quick pick</button>
+            `<input id="ev-${k}-${i}" class="evin" type="number" inputmode="numeric" min="1" max="${E.max_value}" placeholder="?"
+              aria-label="Number ${i+1} of ${E.main_count}" aria-describedby="ev-${k}-out">`).join('')}
+          <button id="ev-${k}-pick" class="evbtn">Quick pick</button>
         </div>
-        <div id="ev-${k}-out" style="font-size:12px;color:var(--muted);margin-bottom:12px">Type a line to check it.</div>
-        <table><thead><tr><th>Match</th><th class="sc">Chance</th><th class="sc">Prize</th><th class="sc">Adds to EV</th></tr></thead>
+        <div id="ev-${k}-out" role="status" style="font-size:12px;color:var(--muted);margin-bottom:12px">Type a line to check it.</div>
+        <table class="n2"><thead><tr><th>Match</th><th class="sc">Chance</th><th class="sc">Prize</th><th class="sc">Adds to EV</th></tr></thead>
           <tbody>${trows}</tbody></table>
         <div class="kpis" style="margin-top:12px">
           <div class="kpi"><div class="l">Line costs</div><div class="n">${E.ticket_cost.toLocaleString()}</div></div>
@@ -786,7 +848,7 @@ keys.forEach((k,idx)=>{
           <div class="kpi"><div class="l">Expected loss</div><div class="n" style="color:var(--hot)">${Math.round(E.net_ev).toLocaleString()}</div></div>
           <div class="kpi"><div class="l">Return</div><div class="n" style="color:var(--hot)">${E.return_pct.toFixed(1)}%</div></div>
         </div>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           Chance of winning <i>anything</i>: ${(100*E.p_any_prize).toFixed(2)}% (1 in ${(1/E.p_any_prize).toFixed(0)}).
           Notice what the table above does when you change your numbers: <b>nothing</b>. The probabilities depend only on
           how many numbers you pick from how many — never on which ones. All ${E.total_tickets.toLocaleString()} possible
@@ -813,7 +875,7 @@ keys.forEach((k,idx)=>{
           <div class="kpi"><div class="l">Šidák p</div><div class="n">${R2.sidak_p.toFixed(3)}</div><div class="l">${R2.n_positions_failing}/6 raw hits</div></div>
         </div>
         <table style="margin-top:12px"><thead><tr><th>Position</th><th class="sc">&chi;&sup2; / dof</th><th class="sc">p</th></tr></thead><tbody>${prow}</tbody></table>
-        <div style="color:var(--faint);font-size:11px;margin-top:8px">
+        <div class="note">
           Each cell of the number&times;position grid is compared with its exact theoretical rate as
           z = (observed &minus; expected)/sd, over ${R2.draws.toLocaleString()} draws. Numbers are binned so every
           &chi;&sup2; bin expects at least 5 — without that the test would look rigorous and mean nothing.
@@ -835,13 +897,31 @@ keys.forEach((k,idx)=>{
       <div class="kpi"><div class="l">Number pool</div><div class="n">1–${d.range.max}</div></div>
     </div>
 
+    <nav class="secnav" aria-label="Sections">
+      <a href="#${k}-next">Next draw</a>
+      <a href="#${k}-record">Track record</a>
+      <a href="#${k}-numbers">Numbers</a>
+      <a href="#${k}-money">Money</a>
+      <a href="#${k}-random">Is it random?</a>
+      <a href="#${k}-check">Check a line</a>
+      <a href="#${k}-recent">Recent draws</a>
+    </nav>
+
     <div class="grid">
       <div class="card col12">
         <h3><span class="ic" style="background:var(--gold)"></span>Latest result · ${d.latest.date}</h3>
         ${balls(d.latest.main, d.latest.bonus)}
       </div>
 
-      <div class="card col8">
+      ${nextCard}
+
+      ${mlCard}
+
+      ${trendCard}
+
+      ${histCard}
+
+      <div class="card col8 fill" id="${k}-numbers">
         <h3><span class="ic" style="background:var(--cold)"></span>All-time frequency</h3>
         <div class="chartbox"><canvas id="chart-${k}"></canvas></div>
       </div>
@@ -849,12 +929,6 @@ keys.forEach((k,idx)=>{
         <h3><span class="ic" style="background:var(--mint)"></span>For-fun lines · next draw ${d.next_draw}</h3>
         <div class="pred">${predRows}</div>
       </div>
-
-      ${mlCard}
-
-      ${trendCard}
-
-      ${histCard}
 
       <div class="card col12">
         <h3><span class="ic" style="background:var(--violet)"></span>Number heatmap — every number, shaded by how often it's drawn</h3>
@@ -866,15 +940,15 @@ keys.forEach((k,idx)=>{
 
       <div class="card col4">
         <h3><span class="ic" style="background:var(--hot)"></span>Hot · last 30 draws</h3>
-        <table><tbody>${rowsTable(d.hot,'hot')}</tbody></table>
+        <table class="rank"><tbody>${rowsTable(d.hot,'hot')}</tbody></table>
       </div>
       <div class="card col4">
         <h3><span class="ic" style="background:var(--cold)"></span>Cold · last 30 draws</h3>
-        <table><tbody>${rowsTable(d.cold,'cold')}</tbody></table>
+        <table class="rank"><tbody>${rowsTable(d.cold,'cold')}</tbody></table>
       </div>
       <div class="card col4">
         <h3><span class="ic" style="background:var(--gold)"></span>Most overdue</h3>
-        <table><tbody>${rowsTable(d.overdue,'over','d')}</tbody></table>
+        <table class="rank"><tbody>${rowsTable(d.overdue,'over','d')}</tbody></table>
       </div>
 
       ${jackCard}
@@ -895,14 +969,33 @@ keys.forEach((k,idx)=>{
 
       ${evCard}
 
-      <div class="card col12">
+      <div class="card col12" id="${k}-recent">
         <h3><span class="ic" style="background:#fff"></span>Recent draws</h3>
         <table><thead><tr><th>Date</th><th>Draw</th><th>Numbers</th></tr></thead><tbody>${recent}</tbody></table>
       </div>
     </div>`;
   main.appendChild(p);
+  p.querySelectorAll('.secnav a').forEach(a=>{ if(!p.querySelector(a.getAttribute('href'))) a.remove(); });
+  p.querySelectorAll('table').forEach(t=>{
+    const w=document.createElement('div');
+    w.className='tscroll';
+    t.before(w);
+    w.appendChild(t);
+  });
   wireEvCalc(k);
 });
+
+function markScrollers(k){
+  document.querySelectorAll(`#panel-${k} .tscroll, #panel-${k} .hscroll`).forEach(el=>{
+    if(el.scrollWidth>el.clientWidth || el.scrollHeight>el.clientHeight){
+      el.tabIndex=0;
+      el.setAttribute('role','region');
+      el.setAttribute('aria-label', el.closest('.card').querySelector('h3').textContent.trim());
+    } else {
+      ['tabindex','role','aria-label'].forEach(a=>el.removeAttribute(a));
+    }
+  });
+}
 
 // Interactive line checker. Validates the entry, then reports the same expected
 // value no matter what was typed — which is the entire point of the exercise.
@@ -962,8 +1055,8 @@ function drawChart(k){
       backgroundColor:d.freq_values.map(v=> v>=avg? g : gcold)}]},
     options:{maintainAspectRatio:false, plugins:{legend:{display:false},
       tooltip:{callbacks:{title:it=>'Number '+it[0].label, label:it=>it.raw+' times'}}},
-      scales:{x:{ticks:{color:'#5f6b85',autoSkip:true,maxTicksLimit:28,font:{size:10}},grid:{display:false}},
-        y:{ticks:{color:'#5f6b85'},grid:{color:'rgba(255,255,255,.06)'}}}}});
+      scales:{x:{ticks:{color:'#8592b0',autoSkip:true,maxTicksLimit:28,font:{size:12}},grid:{display:false}},
+        y:{ticks:{color:'#8592b0'},grid:{color:'rgba(255,255,255,.06)'}}}}});
 }
 const bankColors={random:'#4da6ff',hot:'#ff5d6c',cold:'#37e0a6',overdue:'#f7c948',balanced:'#9b6dff'};
 function drawBankroll(k){
@@ -976,31 +1069,37 @@ function drawBankroll(k){
   charts['bank-'+k]=new Chart(ctx,{type:'line',
     data:{labels:b.chart.labels, datasets:ds},
     options:{maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#93a0bd',boxWidth:12,font:{size:11}}},
+      plugins:{legend:{labels:{color:'#93a0bd',boxWidth:12,font:{size:12}}},
         tooltip:{callbacks:{label:it=>it.dataset.label+': '+it.raw.toFixed(1)+'M VND'}}},
-      scales:{x:{ticks:{color:'#5f6b85',autoSkip:true,maxTicksLimit:8,font:{size:10}},grid:{display:false}},
-        y:{ticks:{color:'#5f6b85',callback:v=>v+'M'},grid:{color:'rgba(255,255,255,.06)'},
-           title:{display:true,text:'cumulative VND',color:'#5f6b85',font:{size:10}}}}}});
+      scales:{x:{ticks:{color:'#8592b0',autoSkip:true,maxTicksLimit:8,font:{size:12}},grid:{display:false}},
+        y:{ticks:{color:'#8592b0',callback:v=>v+'M'},grid:{color:'rgba(255,255,255,.06)'},
+           title:{display:true,text:'cumulative VND',color:'#8592b0',font:{size:12}}}}}});
 }
-const trendPalette=['#f7c948','#ff5d6c','#4da6ff','#37e0a6','#9b6dff','#ff9f1c','#8cc4ff','#ff8a95','#7ee0bf','#c9a6ff','#ffd970','#6b7794','#e8ecf4'];
+const trendColors={consensus:'#f7c948',model:'#9b6dff',fun:'#4da6ff',best:'#8592b0'};
+const trendRole = m => m==='consensus' ? 'consensus' : (m.startsWith('fun-') ? 'fun' : 'model');
+function fromTenth(values){
+  let seen=0;
+  return values.map(v=> v!=null && ++seen>=10 ? v : null);
+}
 function drawTrend(k){
   const d=DATA[k], t=d.ml&&d.ml.trend;
   if(!t||!(t.labels||[]).length||charts['trend-'+k]||!window.Chart) return;
   const ctx=document.getElementById('trend-'+k); if(!ctx) return;
   const base=(d.ml.pos_baseline_score)||0;
-  const ds=Object.entries(t.series).map(([m,arr],i)=>({
-    label:m, data:arr, borderColor:trendPalette[i%trendPalette.length],
-    backgroundColor:'transparent', borderWidth: m==='consensus'?3:1.5,
+  const ds=Object.entries(t.series).map(([m,arr])=>({
+    label:m, data:fromTenth(arr), borderColor:trendColors[trendRole(m)],
+    backgroundColor:'transparent', borderWidth: m==='consensus'?3:1.5, order: m==='consensus'?0:1,
     pointRadius:0, tension:.2, spanGaps:true}));
-  ds.push({label:'baseline', data:t.labels.map(()=>base), borderColor:'#5f6b85',
+  ds.push({label:'best possible', data:t.labels.map(()=>base), borderColor:trendColors.best,
     borderDash:[5,5], borderWidth:1, pointRadius:0});
   charts['trend-'+k]=new Chart(ctx,{type:'line',
     data:{labels:t.labels, datasets:ds},
     options:{maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#93a0bd',boxWidth:10,font:{size:10}}},
+      interaction:{mode:'nearest', intersect:false},
+      plugins:{legend:{display:false},
         tooltip:{callbacks:{label:it=>it.dataset.label+': '+(it.raw==null?'-':it.raw.toFixed(3))}}},
-      scales:{x:{ticks:{color:'#5f6b85',autoSkip:true,maxTicksLimit:8,font:{size:10}},grid:{display:false}},
-        y:{ticks:{color:'#5f6b85'},grid:{color:'rgba(255,255,255,.06)'},title:{display:true,text:'running k/6',color:'#5f6b85',font:{size:10}}}}}});
+      scales:{x:{ticks:{color:'#8592b0',autoSkip:true,maxTicksLimit:8,font:{size:12}},grid:{display:false}},
+        y:{ticks:{color:'#8592b0'},grid:{color:'rgba(255,255,255,.06)'},title:{display:true,text:'running k/6',color:'#8592b0',font:{size:12}}}}}});
 }
 function drawOverfit(k){
   const d=DATA[k], o=d.overfit;
@@ -1018,22 +1117,25 @@ function drawOverfit(k){
       {label:'theoretical ceiling', data:labels.map(()=>o.ceiling_score),
        borderColor:'#f7c948', borderDash:[5,5], borderWidth:1.5, pointRadius:0},
       {label:'random ticket', data:labels.map(()=>o.random_score),
-       borderColor:'#5f6b85', borderDash:[3,3], borderWidth:1, pointRadius:0}]},
+       borderColor:'#8592b0', borderDash:[3,3], borderWidth:1, pointRadius:0}]},
     options:{maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:'#93a0bd',boxWidth:12,font:{size:11}}},
+      plugins:{legend:{labels:{color:'#93a0bd',boxWidth:12,font:{size:12}}},
         tooltip:{callbacks:{title:it=>it[0].label+' training draws',
           label:it=>it.dataset.label+': '+it.raw.toFixed(4)}}},
-      scales:{x:{ticks:{color:'#5f6b85',font:{size:10}},grid:{display:false},
-          title:{display:true,text:'training draws',color:'#5f6b85',font:{size:10}}},
-        y:{ticks:{color:'#5f6b85'},grid:{color:'rgba(255,255,255,.06)'},
-           title:{display:true,text:'k/6 score',color:'#5f6b85',font:{size:10}}}}}});
+      scales:{x:{ticks:{color:'#8592b0',font:{size:12}},grid:{display:false},
+          title:{display:true,text:'training draws',color:'#8592b0',font:{size:12}}},
+        y:{ticks:{color:'#8592b0'},grid:{color:'rgba(255,255,255,.06)'},
+           title:{display:true,text:'k/6 score',color:'#8592b0',font:{size:12}}}}}});
 }
 function activate(k){
-  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',keys[i]===k));
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',keys[i]===k);
+    t.setAttribute('aria-pressed', String(keys[i]===k));
+  });
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+k));
-  drawChart(k); drawBankroll(k); drawTrend(k); drawOverfit(k);
+  drawChart(k); drawBankroll(k); drawTrend(k); drawOverfit(k); markScrollers(k);
 }
-window.addEventListener('load',()=>{drawChart(keys[0]); drawBankroll(keys[0]); drawTrend(keys[0]); drawOverfit(keys[0]);});
+window.addEventListener('load',()=>{drawChart(keys[0]); drawBankroll(keys[0]); drawTrend(keys[0]); drawOverfit(keys[0]); markScrollers(keys[0]);});
 </script>
 </body>
 </html>

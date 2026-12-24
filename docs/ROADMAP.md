@@ -333,6 +333,10 @@ sharper measurement and better decision rules, not as a route to an edge.
 - [ ] 32. **Meta-learner on the Expected score** — #9 weights predictors by
       realized score (noise). Weighting by `law_pos_score` instead converges
       immediately — and just picks the law's ticket, which is the point to make.
+- [x] 33. **Dashboard readability and phone layout** — `src/dashboard.py`: no
+      sideways scrolling from 320px, 12px text floor and readable captions, a
+      section bar, next-draw tickets in their own card, trend lines from the 10th
+      scored draw, reduced motion, `tests/test_dashboard.py`.
 
 **Suggested order:** 18 → 14 → 20 → 21 (better metric, then a reference line,
 then a provably better decision rule, then better estimation), with 15 and 12

@@ -50,17 +50,21 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **TK-02** A prediction is logged once per model and draw, before the draw. | A CLI | **untested** |
 | **TK-03** A logged ticket is scored when its draw arrives, by hits and by position. | A CLI W | `tests/test_scoring.py::test_position_accuracy_example` (maths only) |
 | **TK-04** The leaderboard ranks predictors by position score and shows the expected score beside it. | W | **untested** |
+| **TK-05** The consensus and every predictor's ticket for the next logged draw show right after the latest result, with the draw date. | W | **untested** |
 
 ## 4. Page and automation
 
 | Behaviour | Surfaces | Guarded by |
 | --- | --- | --- |
-| **PA-01** The dashboard builds as one file with a tab per game, and works opened from disk. | W | **untested** |
+| **PA-01** The dashboard builds as one file with a tab per game, and works opened from disk. | W | `tests/test_dashboard.py::test_build_writes_one_page_with_both_games` (build only) |
 | **PA-02** A failing analysis drops its card without breaking the page. | W | **untested** |
 | **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | **untested** |
 | **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
 | **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | **untested** |
 | **PA-06** The daily run's pull succeeds, and keeps the edit, when a tracked file has an uncommitted change. | A | `tests/test_daily_bat.py::test_pull_succeeds_with_an_uncommitted_tracked_edit` (the pull command only) |
+| **PA-07** The page never scrolls sideways from 320px up; wide tables scroll inside their card. | W | **untested** |
+| **PA-08** Text is at least 12px and secondary text reaches 4.5:1 contrast. | W | `tests/test_dashboard.py::test_no_text_is_smaller_than_12px`, `tests/test_dashboard.py::test_secondary_text_is_readable_on_a_card` |
+| **PA-09** Each section is reachable from the section bar, and a dropped card drops its link. | W | **untested** |
 
 ## Escapes
 
@@ -76,5 +80,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, ST-01, TK-02, TK-04, PA-01, PA-02, PA-03, PA-04, PA-05.
-- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, PA-06.
+- **Untested:** DA-02, ST-01, TK-02, TK-04, TK-05, PA-02, PA-03, PA-04, PA-05, PA-07, PA-09.
+- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, PA-01, PA-06.

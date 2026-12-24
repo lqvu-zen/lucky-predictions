@@ -9,7 +9,7 @@ colors:
   surface-alt: "#0e1524"
   on-surface: "#eef2fb"
   muted: "#93a0bd"
-  faint: "#5f6b85"
+  faint: "#8592b0"
   error: "#ff5d6c"
   cold: "#4da6ff"
   success: "#37e0a6"
@@ -25,6 +25,11 @@ typography:
     fontSize: 30px
     fontWeight: 700
     lineHeight: 1.25
+  label:
+    fontFamily: Inter
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.1
 rounded:
   sm: 8px
   md: 14px
@@ -59,11 +64,11 @@ A playful but sober data page: dark ground, one gold accent, and a standing remi
 
 ## Typography
 
-`heading` (Space Grotesk) for titles, figures and ball numbers; `body` (Inter) for everything else.
+`heading` (Space Grotesk) for titles, figures and ball numbers; `body` (Inter) for everything else. `label` is for table headers, badges, chips and legends, and 12px is the smallest text on the page. Figures are 24px, controls 16px, and the heading is 24px below 820px.
 
 ## Layout
 
-Content at most 1080px wide, a 12-column card grid with 16px gaps; below 820px cards go full width.
+Content at most 1080px wide, a 12-column card grid with 16px gaps; below 820px cards go full width, card and page side padding is `spacing.md`, the hero is compact (`spacing.md` padding, 40px logo, 24px title, `rounded.md` disclaimer, shown in full), and the heatmap has 7 columns. The page never scrolls sideways; wide tables scroll inside their card. Controls and section links are 44px high.
 
 ## Elevation & Depth
 
@@ -76,6 +81,10 @@ Translucent cards with a 1px border and backdrop blur; a soft shadow on the hero
 ## Components
 
 Tabs switch the game. Cards hold one analysis each, with an uppercase title and a coloured dot. KPI tiles show one figure with a small label. Balls show a ticket or result; the bonus ball is gold.
+
+The section bar is a sticky row of plain links above the cards: `surface-alt` ground, the card border, `rounded.md`, padding `spacing.sm / 2`, gap `spacing.sm`; each link is muted body text (on-surface on hover), `rounded.sm`, padding `0 spacing.sm`. No active pill and no icons.
+
+The tickets card follows the latest result: the consensus ticket once, in large balls, then one row per predictor (name over a `label` badge, chips on the right, row wraps when narrow) in as many columns as fit: 3 on desktop, 2 on tablet, 1 on phone. Gaps are `spacing.md` in the card and `spacing.sm` by `spacing.lg` in the list. It highlights no predictor.
 
 ## Do's and Don'ts
 
@@ -102,4 +111,4 @@ Mouse, touch and keyboard (inferred, please check). Tabs are buttons and the che
 
 ## Motion
 
-Panel fade 350ms, ball pop 400ms, tab hover 180ms. No reduced-motion handling today.
+Panel fade 350ms, ball pop 400ms, tab hover 180ms. With reduced motion, the fade, ball pop, tab hover shift, smooth scrolling and chart animation are off.
