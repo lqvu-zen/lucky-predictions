@@ -147,3 +147,14 @@ def test_the_verdict_follows_the_data(stored):
         verdicts[name] = r["verdict"]
     assert len(set(verdicts.values())) == 3
     assert [name for name, text in verdicts.items() if name in text] == ["cheat"]
+
+
+def test_the_dashboard_card_states_both_comparisons_and_claims_nothing_of_its_own():
+    import dashboard
+
+    card = dashboard.HTML_TEMPLATE.split("let ceilCard", 1)[1].split("let indepCard", 1)[0]
+    for field in ("C.verdict", "C.band_note", "o.p_law", "C.sidak_p_law", "o.beats_law"):
+        assert field in card, field
+    for claim in ("Every dot sits inside", "looks impressive", "keeps changing hands"):
+        assert claim not in card, claim
+    assert "p_value<0.05" not in card.replace(" ", "")

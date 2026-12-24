@@ -25,6 +25,7 @@ To add a card:
 ## Gotchas
 
 - **A failing analysis disappears silently.** The wrappers such as [`_ceiling_summary`](../../src/dashboard.py) return nothing on any error, so a missing card means: run that module's own command to see the traceback.
+- **The ceiling card's conclusions come from the data.** It prints the `verdict` and `band_note` sentences of [`with_observed`](../../src/ml/ceiling.py); a claim typed into the template goes false when the scores move.
 - **The template is a raw string with `__DATA__`-style placeholders**, not an f-string; JavaScript braces stay single.
 - **A hidden tab's chart is not drawn until the tab is opened.**
 - **Never put `overflow-x:hidden` on `body` or `.wrap`.** It hides a layout that is too wide instead of fixing it, and can break the sticky section bar.

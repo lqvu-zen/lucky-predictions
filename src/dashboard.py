@@ -722,7 +722,8 @@ keys.forEach((k,idx)=>{
       return `<tr><td style="white-space:nowrap">${o.model}</td>
         <td class="sc" style="color:var(--muted)">${o.scored}</td>
         <td class="sc"><b>${o.score.toFixed(4)}</b></td>
-        <td class="sc" style="color:${o.p_value<0.05?'var(--gold)':'var(--faint)'}">${o.p_value.toFixed(3)}</td>
+        <td class="sc" style="color:${o.beats_law?'var(--gold)':'var(--faint)'}">${o.p_value.toFixed(3)}</td>
+        <td class="sc" style="color:${o.beats_law?'var(--gold)':'var(--faint)'}">${o.p_law.toFixed(3)}</td>
         <td style="width:55%">
           <div style="position:relative;height:14px;background:rgba(255,255,255,.04);border-radius:7px">
             <div style="position:absolute;left:${l}%;width:${w}%;top:0;bottom:0;background:rgba(255,255,255,.13);border-radius:7px"></div>
@@ -739,21 +740,24 @@ keys.forEach((k,idx)=>{
           <div class="kpi"><div class="l">Worth of perfect knowledge</div><div class="n">+${(C.ceiling_score-C.random_score).toFixed(4)}</div></div>
           <div class="kpi"><div class="l">Optimal ticket</div><div class="n small">${C.optimal_ticket.join(' · ')}</div></div>
         </div>
-        ${bars ? `<table style="margin-top:12px"><thead><tr><th>Predictor</th><th class="sc">n</th><th class="sc">Score</th><th class="sc">p</th>
+        ${bars ? `<table style="margin-top:12px"><thead><tr><th>Predictor</th><th class="sc">n</th><th class="sc">Score</th><th class="sc">p vs random</th><th class="sc">p vs law</th>
           <th style="min-width:180px">Where a perfect model would land over the same n draws</th></tr></thead><tbody>${bars}</tbody></table>
           <div class="note">
-            <b>p</b> = the chance a skill-free player (a random ticket) scores at least that well.
-            Best p here is <b>${C.min_p.toFixed(4)}</b> — which looks impressive until you remember we are testing
-            <b>${C.n_models}</b> predictors at once. Corrected for that, Šidák p = <b>${C.sidak_p.toFixed(4)}</b>:
-            ${C.any_significant ? 'significant — worth investigating.' : 'nothing significant. Test enough candidates and one always looks gifted.'}
+            <b>p vs random</b> is the chance that a random ticket scores at least that well.
+            <b>p vs law</b> is the chance that a player of the law's best ticket does: the ticket that follows
+            from knowing how often each number lands at each position, the same for every draw.
+            The more predictors are compared, the likelier one gets a low p by luck, so the best p of each
+            kind is corrected for all <b>${C.n_models}</b> (Šidák).
+            Vs random: best p <b>${C.min_p.toFixed(4)}</b>, corrected <b>${C.sidak_p.toFixed(4)}</b>.
+            Vs the law: best p <b>${C.min_p_law.toFixed(4)}</b>, corrected <b>${C.sidak_p_law.toFixed(4)}</b>.
+            Gold marks a predictor whose corrected p vs the law is below 0.05.
           </div>` : ''}
+        <div class="note">${C.verdict} ${C.band_note}</div>
         <div class="note">
           The gold line is the ceiling: the best expected k/6 anyone could reach <b>even knowing the draw law exactly</b>
           (${C.ceiling_score.toFixed(4)} vs ${C.random_score.toFixed(4)} for a random ticket — perfect knowledge is worth
           almost nothing). The grey bar is the 95% range a <i>perfect</i> model would still land in over that predictor's
-          own number of scored draws; the dot is where it actually landed. Every dot sits inside its bar, so no predictor
-          is doing anything a perfect one wouldn't do by luck alone — and the bars are far wider than the gaps between
-          predictors, which is why the leaderboard keeps changing hands.
+          own number of scored draws; the dot is where it actually landed.
         </div>
       </div>`;
   }
