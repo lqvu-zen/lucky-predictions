@@ -209,4 +209,4 @@ Behaviour map: TK-06 gains the CLI surface.
 | 7 Leftovers of the dashboard redesign | — |
 | 8 "Most overdue" counts days in Vietnam time | done 2026-12-24 (c99aa55): counts from the Vietnam date; 2 test functions, ST-01 and an escape line; CI green; live page updates at the next data push; models as the board sets them, no mismatch |
 | 9 The same model pick before and after logging | done 2026-12-25 (ec82606): an unlogged pick comes from `joint.predict_next`, as the daily run logs it, and the card note says the counts usually get no weight; 1 test function, TK-06; CI green; needs a human: look at the live card after the next data push; follow-up: the "model pick" label is unstyled, as before; models as the board sets them, no mismatch |
-| 10 The daily report shows the logged tickets | in progress (2026-12-25 00:15) |
+| 10 The daily report shows the logged tickets | in progress (2026-12-25 00:15), waiting for the maintainer's yes |
