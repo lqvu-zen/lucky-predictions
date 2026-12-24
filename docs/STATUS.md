@@ -31,15 +31,15 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 - The daily task crawls, scores and pushes; GitHub Pages redeploys on each push. No releases or tags.
 - 71 tests pass.
 - Draws on record: 6/55 up to 2026-12-22.
+- Landed: `6269ee9` adopted devflow (not yet pushed).
 
 ## Vu Le-Quang to do
 
 - Review `docs/BEHAVIOUR.md`.
 
-## Open GitHub issues (not checked yet)
+## Open GitHub issues (checked 2026-12-24)
 
-| # | Title | Where it is |
-|---|---|---|
+None.
 
 ## Parked and dropped
 
