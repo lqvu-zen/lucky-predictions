@@ -7,6 +7,7 @@ import config
 import dashboard
 import predict
 import pytest
+from ml import joint
 
 CARD_GROUND = "#19202e"
 NEXT_DRAW = {"power_655": "2026-12-24", "power_645": "2026-12-25"}
@@ -18,6 +19,10 @@ LOGGED = {
     "balanced": [5, 6, 7, 8, 9, 10],
 }
 LOGGED_JOINT = [11, 12, 13, 14, 15, 16]
+UNLOGGED_JOINT = {
+    "power_655": [1, 16, 24, 32, 40, 55],
+    "power_645": [1, 9, 17, 27, 33, 41],
+}
 
 
 def _luminance(colour):
@@ -125,6 +130,15 @@ def test_model_pick_shows_the_joint_ticket_logged_for_the_next_draw(game, tempor
     payload = dashboard._product_payload(game, _scorecard(game, NEXT_DRAW[game]))
 
     assert payload["joint"]["ticket"] == LOGGED_JOINT
+
+
+@pytest.mark.parametrize("game", ["power_655", "power_645"])
+def test_model_pick_for_an_unlogged_draw_is_the_ticket_joint_grid_would_log(game,
+                                                                          temporary_draws):
+    payload = dashboard._product_payload(game, _scorecard(game, "2026-12-20"))
+
+    assert payload["joint"]["ticket"] == UNLOGGED_JOINT[game]
+    assert joint.predict_next(game)["ticket"] == UNLOGGED_JOINT[game]
 
 
 def test_suggest_still_returns_lines_without_any_draws(tmp_path, monkeypatch):

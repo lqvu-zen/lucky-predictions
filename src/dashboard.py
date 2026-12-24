@@ -125,8 +125,7 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
     if _joint is not None:
         try:
             gt = _joint.grid_transposed(product, draws)
-            ticket = logged.get("joint-grid") or _joint.predict_ticket(
-                _joint.empirical_grid(product, draws, smoothing=0.5), product)
+            ticket = logged.get("joint-grid") or _joint.predict_next(name)["ticket"]
             mx = max((max(row) for row in gt), default=0) or 1.0
             joint_data = {"gridT": [[round(x, 5) for x in row] for row in gt],
                           "ticket": ticket, "max": mx}
@@ -622,7 +621,7 @@ keys.forEach((k,idx)=>{
         ${rows}
         <div class="jaxis"><span>number 1</span><span>${N}</span></div>
         <div class="row" style="margin-top:14px"><div class="tag">model pick</div>${balls(d.joint.ticket,null,true)}</div>
-        <div class="note">Each row is one ordered position's distribution over the numbers. The diagonal band is the order-statistic law of a random draw — identical every time, so it's the best view but carries no edge.</div>
+        <div class="note">Each row is one ordered position's distribution over the numbers. The diagonal band is the order-statistic law of a random draw — identical every time, so it's the best view but carries no edge. The model pick weighs these counts against that law, and past counts usually get no weight, so it can differ from the peaks on the right; it carries no edge either.</div>
       </div>`;
   }
 

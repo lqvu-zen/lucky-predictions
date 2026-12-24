@@ -13,7 +13,7 @@ The several-lines card holds [`summary`](../../src/portfolio.py)'s results for 1
 - **The page works from disk.** All data is embedded; only Chart.js and fonts come from the network.
 - **A card renders only when its data is there.** The script checks each payload key before using it, because every analysis is best effort.
 - **The build never needs the `ml` extra to succeed.** Optional imports are wrapped.
-- **A logged ticket is shown, never recomputed.** When the scorecard's `next_prediction` is for the next draw, [`_product_payload`](../../src/dashboard.py) takes the for-fun lines and the position map's model pick from its `by_model` tickets; a line with nothing logged for that draw is computed.
+- **A logged ticket is shown, never recomputed.** When the scorecard's `next_prediction` is for the next draw, [`_product_payload`](../../src/dashboard.py) takes the for-fun lines and the position map's model pick from its `by_model` tickets; a line with nothing logged for that draw is computed the way the daily run would log it, the model pick coming from [`predict_next`](../../src/ml/joint.py).
 - **`models` holds the current algorithms only.** The leaderboard, the real profit and loss and, through [`with_observed`](../../src/ml/ceiling.py), the ceiling card read it. `older` is optional: a scorecard stored before it existed lacks the key, and the older table and the sentences about versions then stay out.
 - **The betting card reads the scored lines, not `models`.** It takes them through [`summary`](../../src/ml/evalue.py).
 
