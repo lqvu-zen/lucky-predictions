@@ -120,7 +120,7 @@ Behaviour map: a new ST entry on W and CLI; ST-04 still holds.
 
 | Step | State |
 | --- | --- |
-| 1 Daily push with uncommitted edits | in progress (2026-12-24 12:01) |
+| 1 Daily push with uncommitted edits | in progress (2026-12-24 12:01), waiting for the maintainer's yes |
 | 2 False "significant" on the ceiling card | — |
 | 3 One track record per algorithm | — |
 | 4 Bet against chance | — |
