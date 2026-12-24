@@ -51,6 +51,7 @@ Run from the repo root. All must pass before a change is reviewed. devflow's `to
 ```bash
 uv run --extra ml --extra dev pytest
 uv run python run.py analyze power_655
+uv run --no-project python tools/check_new_comments.py
 ```
 
 Only when `src/dashboard.py`, or anything the dashboard shows, changes:
