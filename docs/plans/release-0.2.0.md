@@ -39,4 +39,4 @@ Behaviour map: a new PA entry on surface A.
 
 | Step | State |
 | --- | --- |
-| 1 Daily push with uncommitted edits | — |
+| 1 Daily push with uncommitted edits | in progress (2026-12-24 12:01) |
