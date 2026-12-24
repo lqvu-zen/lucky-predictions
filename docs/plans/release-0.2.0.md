@@ -121,7 +121,7 @@ Behaviour map: a new ST entry on W and CLI; ST-04 still holds.
 | Step | State |
 | --- | --- |
 | 1 Daily push with uncommitted edits | done 2026-12-24 (0266c59): `daily.bat` pulls with `--autostash`; test and PA-06 added; CI green; needs a human: check `logs/daily.log` after a run with an uncommitted edit |
-| 2 False "significant" on the ceiling card | in progress (2026-12-24 12:51) |
+| 2 False "significant" on the ceiling card | in progress (2026-12-24 12:51), waiting for the maintainer's yes |
 | 3 One track record per algorithm | — |
 | 4 Bet against chance | — |
 | 5 Several lines at once | — |
