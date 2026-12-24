@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
-from config import Product, get_product
+from config import VN_TZ, Product, get_product
 
 
 def load_draws(product: Product) -> list[dict]:
@@ -53,7 +53,7 @@ def recent_frequency(draws: list[dict], product: Product, n_draws: int) -> Count
 def days_since_last(draws: list[dict], product: Product,
                     ref: date | None = None) -> dict[int, dict]:
     """For each number, the last date it appeared and days since then."""
-    ref = ref or datetime.now().date()
+    ref = ref or datetime.now(VN_TZ).date()
     last: dict[int, str] = {}
     for d in draws:
         for num in d["main"]:

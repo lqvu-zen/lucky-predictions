@@ -34,7 +34,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 
 | Behaviour | Surfaces | Guarded by |
 | --- | --- | --- |
-| **ST-01** Frequency, hot and cold, and overdue numbers are shown per game. | W CLI | **untested** |
+| **ST-01** Frequency, hot and cold, and overdue numbers are shown per game; overdue days count from the Vietnam date. | W CLI | `tests/test_stats.py::test_dashboard_overdue_counts_from_the_vietnam_date`, `tests/test_stats.py::test_analyze_and_daily_report_overdue_count_from_the_vietnam_date` (overdue days only) |
 | **ST-02** The uniformity test reports a p-value for the draws. | W CLI | `tests/test_stats.py::test_uniformity_pvalue_valid` |
 | **ST-03** Playing every draw is shown to lose money. | W CLI | `tests/test_stats.py::test_bankroll_loses_money` |
 | **ST-04** A line's expected value does not depend on the numbers chosen. | W CLI | `tests/test_ticket_ev.py::test_ev_does_not_depend_on_the_numbers_chosen` (not the page's calculator) |
@@ -73,6 +73,7 @@ Every bug found after a release gets one line here, in the same change as its fi
 
 - No issue (live, 2026-12-24): a rounded score and a random-ticket null reported a false discovery on 6/45; should have been caught by an ST-05 test of `with_observed`; added `tests/test_ceiling.py::test_a_stored_score_keeps_its_tie_with_an_equal_simulated_score` and `::test_a_player_of_the_laws_best_ticket_is_not_reported_as_a_discovery`.
 - No issue (live, 2026-12-24): the for-fun card recomputed a logged ticket and showed another 'overdue' line for the same draw; should have been caught by a TK test comparing the page's for-fun lines with the logged tickets; added TK-06 and `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`.
+- No issue (live, 2026-12-24): "Most overdue" counted from the machine's date, one day short on a UTC runner between 00:00 and 07:00 Vietnam time; should have been caught by an ST-01 test with a clock on which the machine's date and the Vietnam date differ; added `tests/test_stats.py::test_dashboard_overdue_counts_from_the_vietnam_date` and `::test_analyze_and_daily_report_overdue_count_from_the_vietnam_date`.
 
 ## Harness escapes
 
@@ -82,5 +83,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, ST-01, TK-02, TK-04, TK-05, PA-02, PA-03, PA-04, PA-05, PA-07, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03, TK-06, PA-01, PA-06.
+- **Untested:** DA-02, TK-02, TK-04, TK-05, PA-02, PA-03, PA-04, PA-05, PA-07, PA-09.
+- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, TK-03, TK-06, PA-01, PA-06.
