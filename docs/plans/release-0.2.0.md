@@ -205,6 +205,6 @@ Behaviour map: TK-06 gains the CLI surface.
 | 5 Several lines at once | — |
 | 6 Two different for-fun tickets for one draw | done 2026-12-24 (28d635a): logged for-fun and model-pick tickets shown, "overdue" counts from the last draw; 5 test functions, TK-06 and an escape line; CI green; needs a human: look at the rendered for-fun card and map; follow-ups: "Most overdue" uses local time, the unlogged model pick and the daily report still recompute; models as the board sets them, no mismatch |
 | 7 Leftovers of the dashboard redesign | — |
-| 8 "Most overdue" counts days in Vietnam time | in progress (2026-12-24 14:29), waiting for the maintainer's yes |
+| 8 "Most overdue" counts days in Vietnam time | done 2026-12-24 (c99aa55): counts from the Vietnam date; 2 test functions, ST-01 and an escape line; CI green; live page updates at the next data push; models as the board sets them, no mismatch |
 | 9 The same model pick before and after logging | — |
 | 10 The daily report shows the logged tickets | — |
