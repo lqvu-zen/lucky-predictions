@@ -1,6 +1,6 @@
 # Lucky Predictions: project status
 
-Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-24 12:41 (UTC+7).
+Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-24 13:45 (UTC+7).
 
 ## Roles
 
@@ -24,18 +24,23 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 
 | Plan | What | File |
 |---|---|---|
-| 0.2.0 | A daily run that publishes. Step 1 (daily push with uncommitted edits) in progress. Steps 2 to 5 (honest significance, one record per algorithm, bet against chance, several lines at once) not started. Other ideas are in `docs/ROADMAP.md` | `docs/plans/release-0.2.0.md` |
+| 0.2.0 | A daily run that publishes. Step 1 (daily push with uncommitted edits) done. Step 2 (honest significance) in progress: the fix is in, the card is left. Then 6 (two for-fun tickets for one draw), 3 to 5 (one record per algorithm, bet against chance, several lines at once) and 7 (dashboard leftovers), not started. Other ideas are in `docs/ROADMAP.md` | `docs/plans/release-0.2.0.md` |
 
 ## Where we are (2026-12-24)
 
 - The daily task crawls, scores and pushes; GitHub Pages redeploys on each push. No releases or tags.
-- 71 tests pass.
+- 82 tests pass (CI green on 15b58f6).
 - Draws on record: 6/55 up to 2026-12-22.
 - Landed: `6269ee9` adopted devflow (pushed 2026-12-24, tests green).
+- Landed: `0266c59` the daily push pulls with `--autostash` (step 1).
+- Landed: `c78be03` the ceiling report no longer flags a false discovery (step 2, card left).
+- Landed: `15b58f6` dashboard readable on phones, section bar, tickets card (outside the plan).
 
 ## Vu Le-Quang to do
 
 - Review `docs/BEHAVIOUR.md`.
+- Check `logs/daily.log` after a daily run with an uncommitted edit (step 1).
+- Look at the dashboard on a real phone (15b58f6 was checked in headless Edge only).
 - Before 0.2.0 step 3: change D2 (the leaderboard restarts at the current algorithms) in the plan if the default is wrong.
 
 ## Open GitHub issues (checked 2026-12-24)
@@ -48,6 +53,7 @@ None.
 
 ## Decision log
 
+- 2026-12-24 13:45: **Put the dashboard redesign's follow-ups in 0.2.0: the two-tickets bug as step 6, the leftovers as step 7.** The bug goes before the features; the polish goes last.
 - 2026-12-24 12:41: **The 160 `bf` tickets were probably a mistake; leave them out of every score.** Those inspected were created after their draw. Their lines stay in the files (0.2.0 step 3, D1).
 - 2026-12-24 12:40: **Improve the evaluation first, then add two new algorithms (0.2.0 steps 2 to 5).** The models already play tickets worth 93 to 100% of the ceiling, and the 6/45 ceiling check reports a false discovery. Not chosen: a round of new daily predictors, or only two new charts.
 - 2026-12-24 12:01: **Start a 0.2.0 plan with the `daily.bat` pull fix as step 1.** A refused pull could stop the daily site update.

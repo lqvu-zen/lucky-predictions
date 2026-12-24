@@ -7,6 +7,7 @@ _Created 2026-12-24 by the project manager from the maintainer's decisions. Repl
 1. The daily run publishes new draws even when the working folder has uncommitted edits.
 2. The page never reports a predictor as a discovery because of rounding or because it learned the fixed position law, and each track record covers one algorithm.
 3. Two new algorithms worth looking at, neither implying better odds: a bet against chance that can be read every night, and a comparison of ways to play several lines.
+4. The page shows one ticket per strategy and draw, and its new layout works on a phone without the leftovers of the 2026-12-24 redesign.
 
 Out of scope for goals 2 and 3: editing or deleting past ledger entries, torch, new games, retuning models already near the ceiling, and any wording that implies better odds.
 
@@ -26,6 +27,8 @@ Out of scope for goals 2 and 3: editing or deleting past ledger entries, torch, 
 | 3 One track record per algorithm | coding session | `/devflow:add-feature` |
 | 4 Bet against chance | coding session | `/devflow:add-feature` |
 | 5 Several lines at once | coding session | `/devflow:add-feature` |
+| 6 Two different for-fun tickets for one draw | coding session | `/devflow:fix-bug` |
+| 7 Leftovers of the dashboard redesign | coding session | `/devflow:add-feature` |
 
 ## Review Focus
 
@@ -114,9 +117,42 @@ Behaviour map: a new ST entry on W and CLI; ST-04 still holds.
 **Needs** 4.
 **Done when** tests check the probabilities against exact enumeration on a small game and against `ticket_ev` for a single line; a test pins R3: the expected value is equal for every way of playing the same number of lines, and the report states it beside the probabilities; the CLI command and the W card show the comparison for both games; the new ST entry names the tests; the roadmap lists the item as shipped.
 
+### 6 — Two different for-fun tickets for one draw
+
+_Added 2026-12-24 from the maintainer's decision (follow-up of the dashboard redesign, 15b58f6)._
+
+On 2026-12-24, for `power_655` and the draw of 2026-12-24, the "overdue" line in the "For-fun lines" card read 11 32 35 41 48 53, and the logged `fun-overdue` ticket in the "Tickets for the draw of" card read 11 32 35 39 48 52. Facts:
+
+- `_product_payload` in `src/dashboard.py` calls `suggest_all` again at every build, seeded by the next draw date.
+- `_run_ml_loop` in `run.py` calls `suggest_all` with the same kind of seed and logs the result once per model and draw.
+- A logged ticket is never edited (Architecture rules), so the ledger line stays as it is.
+
+Behaviour map: TK-05 (W) and a new TK entry.
+
+**Files:** `src/dashboard.py`, `tests/test_dashboard.py`, `docs/BEHAVIOUR.md`, possibly `run.py`, `src/predict.py`, `docs/architecture/dashboard.md`.
+**Needs** 2.
+**Done when** a regression test fails on the current code and passes on the fix; W: for a draw that has a logged ticket, every place on the page shows that ticket for that strategy, on both games; a draw with nothing logged yet still shows the for-fun lines; no existing line in `predictions/` changes; the new TK entry names the test.
+
+### 7 — Leftovers of the dashboard redesign
+
+_Added 2026-12-24 from the maintainer's decision (follow-up of the dashboard redesign, 15b58f6)._
+
+The reviews of 15b58f6 left these in `src/dashboard.py`:
+
+- At 375px each past-predictions table is wider than its box, so the score and hits columns need a sideways scroll nested in a vertical one.
+- The game tabs, the checker inputs and Quick pick render in the browser's default font; `docs/DESIGN.md` says Inter for everything that is not a heading or figure.
+- `markScrollers` names every scrolling table after its card's first heading, so "Real P/L to date" is announced as the bankroll card, and history tables repeat one name.
+- `markScrollers` runs on load and on a tab change only, so after a rotation or resize a newly overflowing table gets no tab stop or name.
+
+Behaviour map: PA-07 (W).
+
+**Files:** `src/dashboard.py`, `tests/test_dashboard.py`, `docs/BEHAVIOUR.md`, possibly `docs/architecture/dashboard.md`, `docs/DESIGN.md`.
+**Needs** 6.
+**Done when** W at 320 and 375px on both games: each past-predictions row shows its score without a sideways scroll, and the page still never scrolls sideways; tabs, inputs and Quick pick use Inter; each scrolling region has a name of its own that matches what it holds, also after a resize; a test pins what can be checked without a browser, and the rest is checked in one and reported.
+
 ## Order
 
-1, then 2, 3, 4, 5, one at a time: 2 to 5 share `src/dashboard.py`, and every step edits `docs/BEHAVIOUR.md`. The bug fix 2 goes before the features.
+1, then 2, 6, 3, 4, 5, 7, one at a time: all but 1 share `src/dashboard.py`, and every step edits `docs/BEHAVIOUR.md`. The bug fixes 2 and 6 go before the features; 7 is polish and goes last.
 
 ## Status
 
@@ -127,3 +163,5 @@ Behaviour map: a new ST entry on W and CLI; ST-04 still holds.
 | 3 One track record per algorithm | — |
 | 4 Bet against chance | — |
 | 5 Several lines at once | — |
+| 6 Two different for-fun tickets for one draw | — |
+| 7 Leftovers of the dashboard redesign | — |
