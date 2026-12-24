@@ -1,0 +1,41 @@
+{
+  "name": "Lucky Predictions",
+  "maintainer": "Vu Le-Quang",
+  "main_branch": "main",
+  "status_file": "docs/STATUS.md",
+  "plans_dir": "docs/plans",
+  "attribution": "none",
+  "guard": {
+    "real_data": ["predictions/ledger.jsonl", "predictions/scored.jsonl", "predictions/scorecard.json", "data/power655.jsonl", "data/power645.jsonl"],
+    "secret_dirs": [],
+    "secret_extensions": ["pem", "key", "p8"],
+    "self_guarding_scripts": [],
+    "maintainer_only": [
+      {"script": "run.py", "subcommands": ["daily", "ml-loop", "crawl"]},
+      {"script": "daily.bat"},
+      {"script": "push_to_github.bat"},
+      {"script": "install_schedule.bat"}
+    ],
+    "ask_release": true
+  },
+  "checks": {
+    "version_files": [
+      {"path": "pyproject.toml", "pattern": "^version = \"([^\"]+)\""}
+    ],
+    "no_new_python_comments": ["src/", "tests/", "run.py"],
+    "docs_routing": "CLAUDE.md"
+  },
+  "models": {
+    "orchestrator": "default",
+    "locator": "default",
+    "designer": "default",
+    "designer.diagnosis": "default",
+    "implementer": "default",
+    "implementer.escalate": "default",
+    "reviewer": "default",
+    "planner": "default",
+    "tester": "default",
+    "manage-project.readers": "default",
+    "brainstorm.voices": "default"
+  }
+}

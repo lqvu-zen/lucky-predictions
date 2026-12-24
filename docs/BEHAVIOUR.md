@@ -1,0 +1,77 @@
+# Lucky Predictions behaviour map
+
+`CLAUDE.md` and the architecture docs say how Lucky Predictions is built. This file says **what must keep working, and everywhere it shows up.** Most behaviours appear in several places at once. A change that reaches one place breaks the others unseen.
+
+Each entry is one line the user would recognise, **every surface** it appears on, and the test that guards it, or **untested**.
+
+## How to use it
+
+- **Before you change an area, read its entries.** Check each surface listed, not only the one you are working on.
+- **A fix adds or updates its entry and its test.** Put the issue number in the behaviour text, e.g. "(#27)".
+- **A feature adds its entries** in the same change, with the surfaces it reaches.
+- **Test names are exact.** Format: `<test file>::<Class>::<test>`. A bare class name means every test in that class applies. `<gate>::<case>` is a case of the release gate, which runs on built artifacts, not in CI.
+- **A check usually covers one surface.** Where a test covers only some of the surfaces, the Guarded-by cell says which, e.g. "(W only)". The surfaces it does not name are unguarded, and the last section lists them.
+- **When the map grows too large to read whole,** make this file the index: keep How to use it, Surfaces, Escapes, Harness escapes and the backlog here, add an `## Areas` table (`| Area | File | Rows |`) naming each `docs/behaviour/<area>.md` and the row IDs it holds, and move each area's table there.
+
+## Surfaces
+
+| Code | Surface |
+| --- | --- |
+| **W** | the HTML dashboard (GitHub Pages) |
+| **CLI** | `run.py` commands |
+| **A** | the daily task and the deploy workflow |
+
+## 1. Draw data
+
+| Behaviour | Surfaces | Guarded by |
+| --- | --- | --- |
+| **DA-01** New draws are read from the site's table with ISO dates; an empty answer adds nothing. | CLI A | `tests/test_crawler.py::test_parses_rows_and_converts_dates`, `tests/test_crawler.py::test_empty_html_is_safe` (parsing only) |
+| **DA-02** A crawl keeps existing draws, adds only unseen ids and keeps them sorted. | CLI A | **untested** |
+| **DA-03** Only the six main numbers count; the 6/55 bonus is shown apart. | W CLI | `tests/test_scoring.py::test_uses_only_main_numbers` (scoring only) |
+| **DA-04** The next draw date follows each game's days and 18:00 Vietnam time. | W CLI A | `tests/test_config.py::test_next_draw_date_schedule` |
+
+## 2. Statistics and honesty checks
+
+| Behaviour | Surfaces | Guarded by |
+| --- | --- | --- |
+| **ST-01** Frequency, hot and cold, and overdue numbers are shown per game. | W CLI | **untested** |
+| **ST-02** The uniformity test reports a p-value for the draws. | W CLI | `tests/test_stats.py::test_uniformity_pvalue_valid` |
+| **ST-03** Playing every draw is shown to lose money. | W CLI | `tests/test_stats.py::test_bankroll_loses_money` |
+| **ST-04** A line's expected value does not depend on the numbers chosen. | W CLI | `tests/test_ticket_ev.py::test_ev_does_not_depend_on_the_numbers_chosen` (not the page's calculator) |
+| **ST-05** No predictor is reported as better than chance unless it survives the multiple-comparison correction. | W CLI | `tests/test_residual.py::test_binom_tail_and_sidak_maths` (maths only) |
+| **ST-06** Draws are tested for dependence on earlier draws, and a planted one is caught. | W CLI | `tests/test_independence.py::test_detects_a_planted_dependency` |
+| **ST-07** A ticket fitted to past draws is shown to fail on unseen ones. | W CLI | `tests/test_genetic.py::test_overfitting_shrinks_as_training_data_grows` |
+
+## 3. Tickets and scoring
+
+| Behaviour | Surfaces | Guarded by |
+| --- | --- | --- |
+| **TK-01** Every model's ticket is six distinct in-range numbers, ascending. | W CLI A | `tests/test_models.py::test_joint_ticket_valid`, `tests/test_models.py::test_ml_models_valid`, `tests/test_models.py::test_classifier_tickets_valid`, `tests/test_models.py::test_sampler_ticket_valid` |
+| **TK-02** A prediction is logged once per model and draw, before the draw. | A CLI | **untested** |
+| **TK-03** A logged ticket is scored when its draw arrives, by hits and by position. | A CLI W | `tests/test_scoring.py::test_position_accuracy_example` (maths only) |
+| **TK-04** The leaderboard ranks predictors by position score and shows the expected score beside it. | W | **untested** |
+
+## 4. Page and automation
+
+| Behaviour | Surfaces | Guarded by |
+| --- | --- | --- |
+| **PA-01** The dashboard builds as one file with a tab per game, and works opened from disk. | W | **untested** |
+| **PA-02** A failing analysis drops its card without breaking the page. | W | **untested** |
+| **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | **untested** |
+| **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
+| **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | **untested** |
+
+## Escapes
+
+Every bug found after a release gets one line here, in the same change as its fix, and that change adds the check named: "#NN (vX.Y.Z): should have been caught by <check>; added <test / map entry / release-gate case>".
+
+## Harness escapes
+
+A process rule broken by a session (not a bug in the product) gets one line here: what happened, and the hook case or permission rule that now stops it. A session that breaks a process rule adds, in the same change, the guard rule (`.claude/devflow.json`) or `deny` / `ask` rule that would have stopped it; a new `deny` or `ask` rule needs the maintainer's approval.
+
+---
+
+## Untested: backlog
+
+- **Untested:** DA-02, ST-01, TK-02, TK-04, PA-01, PA-02, PA-03, PA-04, PA-05.
+- **Guarded in part:** DA-01, DA-03, ST-04, ST-05, TK-03.
