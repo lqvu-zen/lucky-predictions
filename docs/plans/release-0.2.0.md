@@ -163,5 +163,5 @@ Behaviour map: PA-07 (W).
 | 3 One track record per algorithm | — |
 | 4 Bet against chance | — |
 | 5 Several lines at once | — |
-| 6 Two different for-fun tickets for one draw | in progress (2026-12-24 14:00) |
+| 6 Two different for-fun tickets for one draw | in progress (2026-12-24 14:00), waiting for the maintainer's yes |
 | 7 Leftovers of the dashboard redesign | — |
