@@ -65,6 +65,8 @@ Behaviour map: ST-05 (W CLI).
 **Escalate:** scoring and the stored scorecard format.
 **Done when** a regression test shows a score equal to a simulated one keeps its tie after storage, failing on the old code; a test pins R1: a predictor that always plays the law's optimal ticket is not reported as beating what the law allows, while a planted predictor that does beat it is; W and CLI state the two comparisons separately, and the card's text follows the data; ST-05 names the tests.
 
+**Tried:** 2026-12-24: the fix without the card shipped as c78be03 (the maintainer's choice, because `src/dashboard.py` held another redesign's uncommitted edits); left: the card shows `p_law` beside `p_value`, both corrected p-values, `verdict` and `band_note`, uses `any_beats_law` as the discovery flag, loses its two fixed claims, and ST-05 drops its note about W. Redefining `any_significant` as the law test failed review: the committed card prints it beside `sidak_p`.
+
 ### 3 — One track record per algorithm
 
 _Added 2026-12-24 from the maintainer's decision (brainstorm on improving the algorithms)._
@@ -121,7 +123,7 @@ Behaviour map: a new ST entry on W and CLI; ST-04 still holds.
 | Step | State |
 | --- | --- |
 | 1 Daily push with uncommitted edits | done 2026-12-24 (0266c59): `daily.bat` pulls with `--autostash`; test and PA-06 added; CI green; needs a human: check `logs/daily.log` after a run with an uncommitted edit |
-| 2 False "significant" on the ceiling card | in progress (2026-12-24 12:51), waiting for the maintainer's yes |
+| 2 False "significant" on the ceiling card | stopped (2026-12-24 13:14): scoring, CLI and docs done (c78be03, CI green); the dashboard card is left, waiting for the uncommitted page redesign in `src/dashboard.py` to be committed; models as the board sets them, no mismatch; see Tried |
 | 3 One track record per algorithm | — |
 | 4 Bet against chance | — |
 | 5 Several lines at once | — |
