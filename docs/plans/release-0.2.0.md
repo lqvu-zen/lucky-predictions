@@ -7,7 +7,8 @@ _Created 2026-12-24 by the project manager from the maintainer's decisions. Repl
 1. The daily run publishes new draws even when the working folder has uncommitted edits.
 2. The page never reports a predictor as a discovery because of rounding or because it learned the fixed position law, and each track record covers one algorithm.
 3. Two new algorithms worth looking at, neither implying better odds: a bet against chance that can be read every night, and a comparison of ways to play several lines.
-4. The page shows one ticket per strategy and draw, and its new layout works on a phone without the leftovers of the 2026-12-24 redesign.
+4. The page and the daily report show one ticket per strategy and draw, and the new layout works on a phone without the leftovers of the 2026-12-24 redesign.
+5. Days since a number last came up are counted in Vietnam time wherever they are shown.
 
 Out of scope for goals 2 and 3: editing or deleting past ledger entries, torch, new games, retuning models already near the ceiling, and any wording that implies better odds.
 
@@ -29,6 +30,9 @@ Out of scope for goals 2 and 3: editing or deleting past ledger entries, torch, 
 | 5 Several lines at once | coding session | `/devflow:add-feature` |
 | 6 Two different for-fun tickets for one draw | coding session | `/devflow:fix-bug` |
 | 7 Leftovers of the dashboard redesign | coding session | `/devflow:add-feature` |
+| 8 "Most overdue" counts days in Vietnam time | coding session | `/devflow:fix-bug` |
+| 9 The same model pick before and after logging | coding session | `/devflow:add-feature` |
+| 10 The daily report shows the logged tickets | coding session | `/devflow:add-feature` |
 
 ## Review Focus
 
@@ -150,9 +154,45 @@ Behaviour map: PA-07 (W).
 **Needs** 6.
 **Done when** W at 320 and 375px on both games: each past-predictions row shows its score without a sideways scroll, and the page still never scrolls sideways; tabs, inputs and Quick pick use Inter; each scrolling region has a name of its own that matches what it holds, also after a resize; a test pins what can be checked without a browser, and the rest is checked in one and reported.
 
+### 8 — "Most overdue" counts days in Vietnam time
+
+_Added 2026-12-24 from the maintainer's decision (follow-up of step 6, 28d635a)._
+
+`days_since_last` in `src/analyze.py` falls back to `datetime.now().date()`, the machine's local date, against the rule that draw dates use `VN_TZ`. `summary` calls it without a date, so a build on a UTC runner between 00:00 and 07:00 Vietnam time counts one day short. "Most overdue" shows on the dashboard, in `run.py analyze` and in the daily report. Step 6 made the "overdue" line count from the last recorded draw, so it does not depend on this.
+
+Behaviour map: ST-01 (W CLI).
+
+**Files:** `src/analyze.py`, `tests/test_stats.py`, `docs/BEHAVIOUR.md`.
+**Needs** 6.
+**Done when** a regression test with a clock on which the machine's date and the Vietnam date differ fails on the current code and passes on the fix; W and CLI count from the Vietnam date; ST-01 names the test.
+
+### 9 — The same model pick before and after logging
+
+_Added 2026-12-24 from the maintainer's decision (follow-up of step 6, 28d635a)._
+
+Since step 6, `_product_payload` in `src/dashboard.py` shows the logged `joint-grid` ticket as the "model pick" of the number × position map. With nothing logged for the next draw it takes the optimal ticket of the raw empirical grid, while the ticket logged later comes from `predict_next` in `src/ml/joint.py`, which first blends that grid with the law. So the pick for one draw can change when the daily run logs it. The daily report already uses `predict_next`. The page must still build without the `ml` extra, and the card's text must stay true of the pick it shows.
+
+Behaviour map: TK-06 (W).
+
+**Files:** `src/dashboard.py`, `tests/test_dashboard.py`, `docs/BEHAVIOUR.md`, `docs/architecture/dashboard.md`, possibly `src/ml/joint.py`.
+**Needs** 6.
+**Done when** a test shows that, for the same draws, the pick with nothing logged equals the ticket `joint-grid` would log, failing on the current code; W on both games: a logged pick is still shown as logged; TK-06 names the test.
+
+### 10 — The daily report shows the logged tickets
+
+_Added 2026-12-24 from the maintainer's decision (follow-up of step 6, 28d635a)._
+
+`_report_section` in `run.py` calls `joint.predict_next` and `suggest_all` again and never reads what is logged, so after new data or a code change the report can differ from the page. `cmd_daily` builds the report before `_run_ml_loop` logs the next draw's tickets, so at that point they are often not logged yet. A logged ticket is never edited (Architecture rules). The report is a local file and a workflow artifact, not part of the published site. `run.py predict` also recomputes the for-fun lines; it is not part of this step.
+
+Behaviour map: TK-06 gains the CLI surface.
+
+**Files:** `run.py`, `tests/test_report.py` (new), `docs/BEHAVIOUR.md`, possibly `src/ml/ledger.py`, `docs/architecture/crawler-and-daily-run.md`, `README.md`.
+**Needs** 6.
+**Done when** tests on temporary files show that the report of a daily run shows the tickets logged for the next draw, for-fun lines and model pick, on both games, also for a draw logged by that same run, failing on the current code; a draw with nothing logged still gets its lines; the report still builds without the `ml` extra; no existing line in `predictions/` changes; TK-06 names the test.
+
 ## Order
 
-1, then 2, 6, 3, 4, 5, 7, one at a time: all but 1 share `src/dashboard.py`, and every step edits `docs/BEHAVIOUR.md`. The bug fixes 2 and 6 go before the features; 7 is polish and goes last.
+1, then 2, 6, 8, 3, 4, 5, 9, 10, 7, one at a time: all but 1, 8 and 10 share `src/dashboard.py`, and every step edits `docs/BEHAVIOUR.md`. The bug fixes 2, 6 and 8 go before the features; 7 is polish and goes last.
 
 ## Status
 
@@ -165,3 +205,6 @@ Behaviour map: PA-07 (W).
 | 5 Several lines at once | — |
 | 6 Two different for-fun tickets for one draw | done 2026-12-24 (28d635a): logged for-fun and model-pick tickets shown, "overdue" counts from the last draw; 5 test functions, TK-06 and an escape line; CI green; needs a human: look at the rendered for-fun card and map; follow-ups: "Most overdue" uses local time, the unlogged model pick and the daily report still recompute; models as the board sets them, no mismatch |
 | 7 Leftovers of the dashboard redesign | — |
+| 8 "Most overdue" counts days in Vietnam time | — |
+| 9 The same model pick before and after logging | — |
+| 10 The daily report shows the logged tickets | — |
