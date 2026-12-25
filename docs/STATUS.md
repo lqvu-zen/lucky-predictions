@@ -1,6 +1,6 @@
 # Lucky Predictions: project status
 
-Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-25 08:29 (UTC+7).
+Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-25 09:01 (UTC+7).
 
 ## Roles
 
@@ -24,16 +24,18 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 
 | Plan | What | File |
 |---|---|---|
-| 0.3.0 | A bad ledger line does not stop the site. One step (fix-bug), not started | `docs/plans/release-0.3.0.md` |
+| 0.3.0 | A bad ledger line does not stop the site. Its one step done 2026-12-25; closed. No tag or release, and the version number is unchanged | `docs/archive/release-0.3.0.md` |
 | 0.2.0 | A daily run that publishes. All 10 steps done 2026-12-25; closed. No tag or release, and the version number is unchanged | `docs/archive/release-0.2.0.md` |
 
 ## Where we are (2026-12-25)
 
 - The daily task crawls, scores and pushes; GitHub Pages redeploys on each data push. No releases or tags.
-- 175 tests pass, 1 skipped; CI green on 0578936.
+- 180 tests pass, 1 skipped; CI green on c890db2.
+- No plan is open.
 - Draws on record: 6/55 up to 2026-12-24, 6/45 up to 2026-12-23.
 - The live site was last deployed 2026-12-24 20:00, before steps 5, 7 and 9 landed. They go live with the next data push.
 - `logs/daily.log` shows both 2026-12-24 runs that stashed uncommitted edits, restored them and pushed (step 1).
+- Landed: `c890db2` a ledger line that is not an object no longer stops the daily run (0.3.0 step 1).
 - Landed: `0266c59` the daily push pulls with `--autostash` (step 1).
 - Landed: `c78be03`, `c9bc530` no false discovery on the ceiling card (step 2).
 - Landed: `49f8cce`, `d4129b9` one track record per algorithm (step 3).
@@ -61,6 +63,9 @@ Any time:
 - `run.py predict` still recomputes instead of showing the logged tickets (step 10).
 - `tests/test_scoring.py` needs the `ml` extra to collect (step 3).
 - Weak tests: the same-run report test uses a fake model loop (step 10); the phone-row and resize tests miss name wrapping and the naming function (step 7).
+- A ledger line that is not JSON at all (a torn write, a merge-conflict marker) still stops scoring and prediction until someone repairs the file (0.3.0 step 1).
+- A ledger object with missing fields, such as `{}`, still makes the daily run skip scoring; it first needs a decision on what makes an entry valid (0.3.0 step 1).
+- No test covers the bad-line warning of `run.py ml-loop` (0.3.0 step 1).
 - Page wording and style: "no record yet" beside an older record (step 3), the unstyled "model pick" label (step 9), "1 hits" in the history (step 7).
 
 ## Open GitHub issues (checked 2026-12-25)
@@ -73,6 +78,7 @@ None.
 
 ## Decision log
 
+- 2026-12-25 09:01: **Close 0.3.0 and leave its two follow-ups unplanned.** Its one step landed; a ledger line that is not JSON and an entry with missing fields stay listed above.
 - 2026-12-25 08:29: **Start a 0.3.0 plan with only the ledger fix.** One bad line in the ledger could stop the site from updating; the other 0.2.0 follow-ups stay unplanned.
 - 2026-12-24 14:28: **Put step 6's three follow-ups in 0.2.0 as steps 8, 9 and 10.** "Most overdue" in Vietnam time (a bug, before the features), one model pick before and after logging, and logged tickets in the daily report.
 - 2026-12-24 13:45: **Put the dashboard redesign's follow-ups in 0.2.0: the two-tickets bug as step 6, the leftovers as step 7.** The bug goes before the features; the polish goes last.
