@@ -84,7 +84,7 @@ Tabs switch the game. Cards hold one analysis each, with an uppercase title and 
 
 The section bar is a sticky row of plain links above the cards: `surface-alt` ground, the card border, `rounded.md`, padding `spacing.sm / 2`, gap `spacing.sm`; each link is muted body text (on-surface on hover), `rounded.sm`, padding `0 spacing.sm`. No active pill and no icons.
 
-The tickets card follows the latest result: the consensus ticket once, in large balls, then one row per predictor (name over a `label` badge, chips on the right, row wraps when narrow) in as many columns as fit: 3 on desktop, 2 on tablet, 1 on phone. Gaps are `spacing.md` in the card and `spacing.sm` by `spacing.lg` in the list. It highlights no predictor.
+The tickets card follows the latest result: the consensus ticket once, in large balls, then one row per predictor (name over a `label` badge, chips on the right, row wraps when narrow) in as many columns as fit: 3 on desktop, 2 on tablet, 1 on phone. Gaps are `spacing.md` in the card and `spacing.sm` by `spacing.lg` in the list. Under the consensus ticket, the same list holds one row per sorted position with chips (`rounded.sm`, `spacing.sm` gap) for the three most-voted numbers there, plus the ticket's own number when it is not among them (possibly ×0), and a `label` count of the rest ("+N other numbers") under the position name: `primary` ground with `surface` text for the ticket's own number, the card ground and border for the other chips. It highlights no predictor.
 
 ## Do's and Don'ts
 

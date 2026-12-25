@@ -166,14 +166,7 @@ def rebuild_scorecard() -> dict:
             td = max(e["target_date"] for e in pending)
             by_model = {e["model"]: _ticket(e)
                         for e in pending if e["target_date"] == td}
-            # consensus: how many predictors picked each number (exclude the
-            # saved "consensus" prediction so it doesn't vote for itself)
             voters = {m: t for m, t in by_model.items() if m != "consensus"}
-            votes: dict[int, int] = {}
-            for ticket in voters.values():
-                for num in ticket:
-                    votes[num] = votes.get(num, 0) + 1
-            consensus = sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))
             n_models = len(voters)
 
             def _rank(model_name: str):
@@ -198,7 +191,6 @@ def rebuild_scorecard() -> dict:
                 # expected k/6 of each next-draw ticket under the exact law
                 "law_scores": {m: round(decode.law_pos_score(t, product), 4)
                                for m, t in by_model.items() if t},
-                "consensus": [[int(num), int(c)] for num, c in consensus],
                 # the saved consensus predictor (position-aware vote)
                 "consensus_ticket": by_model.get("consensus")
                 or decode.consensus_ticket(list(voters.values()), product),

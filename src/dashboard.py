@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import json
+from collections import Counter
 from datetime import datetime
 
 from analyze import hot_cold, load_draws, summary
@@ -93,6 +94,24 @@ except Exception:
     _joint = None
 
 
+def _position_votes(next_prediction: dict) -> list[dict] | None:
+    picks = next_prediction.get("consensus_ticket")
+    voters = [sorted(ticket) for model, ticket in next_prediction.get("by_model", {}).items()
+              if ticket and model != "consensus"]
+    if not picks or not voters:
+        return None
+    positions = []
+    for position, pick in enumerate(picks):
+        votes = Counter(ticket[position] for ticket in voters)
+        ranked = sorted(votes.items(), key=lambda item: (-item[1], item[0]))
+        top = [[number, count] for number, count in ranked[:3]]
+        if pick not in [number for number, _ in top]:
+            top.append([pick, votes[pick]])
+        listed = {number for number, _ in top}
+        positions.append({"top": top, "others": len(votes.keys() - listed)})
+    return positions
+
+
 def _product_payload(name: str, scorecard: dict | None) -> dict:
     product = get_product(name)
     draws = load_draws(product)
@@ -147,6 +166,7 @@ def _product_payload(name: str, scorecard: dict | None) -> dict:
         "predictions": predictions,
         "next_draw": next_draw,
         "joint": joint_data,
+        "position_votes": _position_votes(next_prediction),
         "randomness": randomness.summary(name),
         "bankroll": bankroll.simulate(name),
         "jackpot": jackpot.summary(name),
@@ -268,7 +288,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   .tickets .balls{margin-top:8px}
   .tklist{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:8px 24px}
   .tkrow{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
-  .tkrow .tk{margin-left:auto}
+  .tkrow .tk,.tkrow .cnums{margin-left:auto}
   .tkname{min-width:0; overflow-wrap:anywhere; font-weight:600}
   .tkbadge{display:block; color:var(--faint); font-size:12px; font-weight:400}
   .fill{display:flex; flex-direction:column}
@@ -302,10 +322,11 @@ HTML_TEMPLATE = r"""<!doctype html>
   .legend .bar{flex:1; height:8px; border-radius:6px;
     background:linear-gradient(90deg,#2b4a7a,#4da6ff,#37e0a6,#f7c948,#ff5d6c)}
   /* consensus numbers */
-  .cnums{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px}
+  .cnums{display:flex; flex-wrap:wrap; gap:8px}
   .cnum{display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
-    width:40px; height:42px; border-radius:10px; font-weight:700; font-size:14px; line-height:1.1;
-    font-family:"Space Grotesk"}
+    width:40px; height:42px; border-radius:8px; font-weight:700; font-size:14px; line-height:1.1;
+    font-family:"Space Grotesk"; background:var(--card); border:1px solid var(--card-brd); color:var(--ink)}
+  .cnum.pick{background:var(--gold); border-color:var(--gold); color:var(--bg)}
   .cnum small{font-size:12px; font-weight:600}
   /* joint number x position heatmap */
   .jrow{display:flex; align-items:center; gap:8px; margin-bottom:3px}
@@ -551,14 +572,20 @@ keys.forEach((k,idx)=>{
     const tickets = npOrder.filter(m=>m!=='consensus' && np.by_model[m]).map(m=>
       `<div class="tkrow"><div class="tkname">${m}${badge(m)}</div>${ticketBalls(np.by_model[m], [])}</div>`).join('');
     let consensus = '';
-    if(np.consensus && np.consensus.length){
-      const maxV = np.consensus[0][1];
-      const chips = np.consensus.slice(0,12).map(([num,c])=>
-        `<span class="cnum" style="background:${heatColor(c/maxV)};color:${heatInk(c/maxV)}" title="${c} of ${np.n_models} predictors">${pad(num)}<small>${c}</small></span>`).join('');
+    if(d.position_votes){
+      const positions = d.position_votes.map(({top,others},i)=>{
+        const chips = top.map(([num,c])=>{
+          const picked = num===np.consensus_ticket[i];
+          const label = `Number ${num}, ${c} of ${np.n_models} votes${picked?', in the ticket':''}`;
+          return `<span class="cnum${picked?' pick':''}" role="img" aria-label="${label}" title="${label}">${pad(num)}<small>&times;${c}</small></span>`;
+        }).join('');
+        const more = others ? `<span class="tkbadge">+${others} other number${others===1?'':'s'}</span>` : '';
+        return `<div class="tkrow"><div class="tkname">Position ${i+1}${more}</div><div class="cnums">${chips}</div></div>`;
+      }).join('');
       consensus = `
         <div><div class="tkname" style="color:var(--gold)">Consensus ticket (votes per position)${badge('consensus')}</div>${balls(np.consensus_ticket,null)}</div>
-        <div><div class="cnums">${chips}</div>
-          <div class="note">Numbers the most predictors (of ${np.n_models}) agree on; the small figure is the vote count. The ticket counts votes per <i>position</i> (number v at sorted spot p), since that is what the score grades. Consensus is just aggregation — it still can't beat the odds.</div></div>`;
+        <div><div class="tklist">${positions}</div>
+          <div class="note">For each sorted position, the numbers that got the most votes from the ${np.n_models} predictors; &times; is the vote count, and gold is the number in the ticket. The ticket is the rising line of six with the most votes in total, so it can pass over a position's favourite; ties go to the line with the higher expected position score. This only adds up the predictors' tickets — it still can't beat the odds.</div></div>`;
     }
     nextCard = `
       <div class="card col12 tickets" id="${k}-next">

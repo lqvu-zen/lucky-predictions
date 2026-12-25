@@ -199,6 +199,42 @@ def test_model_pick_for_an_unlogged_draw_is_the_ticket_joint_grid_would_log(game
     assert joint.predict_next(game)["ticket"] == UNLOGGED_JOINT[game]
 
 
+CONSENSUS_TICKET = [1, 11, 24, 34, 43, 53]
+VOTERS = {
+    "sampler": [1, 11, 29, 34, 41, 55],
+    "ridge-pos": [1, 11, 24, 35, 47, 55],
+    "gb-pos": [6, 26, 29, 31, 43, 54],
+    "fun-random": [3, 10, 19, 32, 47, 55],
+    "fun-hot": [1, 11, 20, 34, 41, 52],
+}
+
+
+def _votes_payload(**next_prediction):
+    scorecard = {"games": {"power_655": {"next_prediction": {
+        "target_date": NEXT_DRAW["power_655"], **next_prediction}}}}
+    return dashboard._product_payload("power_655", scorecard)["position_votes"]
+
+
+def test_consensus_votes_are_counted_per_position(temporary_draws):
+    votes = _votes_payload(by_model={**VOTERS, "consensus": CONSENSUS_TICKET},
+                           consensus_ticket=CONSENSUS_TICKET)
+
+    assert votes == [
+        {"top": [[1, 3], [3, 1], [6, 1]], "others": 0},
+        {"top": [[11, 3], [10, 1], [26, 1]], "others": 0},
+        {"top": [[29, 2], [19, 1], [20, 1], [24, 1]], "others": 0},
+        {"top": [[34, 2], [31, 1], [32, 1]], "others": 1},
+        {"top": [[41, 2], [47, 2], [43, 1]], "others": 0},
+        {"top": [[55, 3], [52, 1], [54, 1], [53, 0]], "others": 0},
+    ]
+
+
+def test_no_position_votes_without_voters_or_a_consensus_ticket(temporary_draws):
+    assert _votes_payload(by_model={"consensus": CONSENSUS_TICKET},
+                          consensus_ticket=CONSENSUS_TICKET) is None
+    assert _votes_payload(by_model=VOTERS) is None
+
+
 def test_suggest_still_returns_lines_without_any_draws(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
 
