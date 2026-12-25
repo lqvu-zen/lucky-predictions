@@ -10,7 +10,7 @@ Usage:
     python run.py ml-backtest-pos power_655
     python run.py ml-backtest-joint power_655
     python run.py ml-loop                   # score past predictions + predict next
-    python run.py daily                     # crawl + analyze + report + dashboard
+    python run.py daily                     # crawl + analyze + loop + report + dashboard
 
 Run from the project root. Core needs: requests, beautifulsoup4, lxml.
 The positional model additionally needs the ML extras: `uv sync --extra ml`.
@@ -384,18 +384,31 @@ def cmd_ml_loop(args) -> None:
                   f"mean hits {m['mean_hits']} vs baseline {m['baseline_hits']}")
 
 
+def _logged_tickets(name: str, target_date: str) -> dict[str, list[int]]:
+    from ml import ledger
+    try:
+        entries = ledger.find(name, target_date)
+    except (OSError, ValueError) as e:
+        print(f"[report] ledger unreadable, computing the lines: "
+              f"{type(e).__name__}: {e}", file=sys.stderr)
+        return {}
+    return {e.get("model"): e["ticket"] for e in entries if e.get("ticket")}
+
+
 def _report_section(name: str) -> str:
     p = get_product(name)
     s = analyze.summary(name)
     if not s.get("draws"):
         return f"## {p.label}\n\n_No data yet._\n"
+    next_draw = p.next_draw_date()
+    logged = _logged_tickets(name, next_draw.isoformat())
     # joint model is pure-Python, so the report always has a model pick
     try:
         from ml import joint
-        pick = _fmt_line(joint.predict_next(name)["ticket"])
+        pick = _fmt_line(logged.get("joint-grid") or joint.predict_next(name)["ticket"])
     except Exception:
         pick = "_unavailable_"
-    seed = int(p.next_draw_date().strftime("%Y%m%d"))
+    seed = int(next_draw.strftime("%Y%m%d"))
     allsug = predict.suggest_all(name, tickets=1, seed=seed)
     lines = [
         f"## {p.label}",
@@ -415,16 +428,17 @@ def _report_section(name: str) -> str:
         "**Most overdue:** "
         + ", ".join(f"{n} ({g}d)" for n, g in s["most_overdue"]),
         "",
-        f"**Model pick ({p.next_draw_date()}):** `{pick}`  "
+        f"**Model pick ({next_draw}):** `{pick}`  "
         "_(joint number x position - for fun; see the dashboard for all models)_",
         "",
-        f"### For-fun suggested lines for the next draw ({p.next_draw_date()})",
+        f"### For-fun suggested lines for the next draw ({next_draw})",
         "",
         "| Strategy | Numbers |",
         "| --- | --- |",
     ]
     for strat, sug in allsug.items():
-        lines.append(f"| {strat} | `{_fmt_line(sug[0])}` |")
+        line = logged.get(f"fun-{strat}") or sug[0]
+        lines.append(f"| {strat} | `{_fmt_line(line)}` |")
     lines.append("")
     return "\n".join(lines)
 
@@ -458,8 +472,17 @@ def cmd_daily(args) -> None:
         except ImportError:
             print("[crawl] crawler deps missing, skipping crawl", file=sys.stderr)
 
-    _step(2, 4, "Build daily report")
-    # 2) build report (Vietnam date, so cloud UTC runners don't drift a day)
+    _step(2, 4, "Score past predictions + predict next draw")
+    try:
+        import numpy  # noqa: F401
+        import sklearn  # noqa: F401
+        _run_ml_loop(verbose=True)
+    except ImportError:
+        print("[ml] extras not installed (uv sync --extra ml) - skipping model loop")
+    except Exception as e:  # noqa: BLE001
+        print(f"[ml] loop skipped: {type(e).__name__}: {e}", file=sys.stderr)
+
+    _step(3, 4, "Build daily report")
     today = datetime.now(VN_TZ).strftime("%Y-%m-%d")
     parts = [
         f"# Lucky Predictions daily report - {today}",
@@ -477,17 +500,6 @@ def cmd_daily(args) -> None:
     out.write_text(report, encoding="utf-8")
     (REPORTS_DIR / "latest.md").write_text(report, encoding="utf-8")
     print(f"[report] wrote {out}")
-
-    _step(3, 4, "Score past predictions + predict next draw")
-    # 3) predict->score loop (best effort; needs the ML extras for positional)
-    try:
-        import numpy  # noqa: F401
-        import sklearn  # noqa: F401
-        _run_ml_loop(verbose=True)
-    except ImportError:
-        print("[ml] extras not installed (uv sync --extra ml) - skipping model loop")
-    except Exception as e:  # noqa: BLE001
-        print(f"[ml] loop skipped: {type(e).__name__}: {e}", file=sys.stderr)
 
     _step(4, 4, "Rebuild HTML dashboard")
     # 4) refresh the HTML dashboard (includes the model scorecard)

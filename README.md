@@ -182,7 +182,7 @@ uv run python run.py jackpot       power_655   # how long to win the jackpot?
 # Score past predictions + log the next one (updates the scorecard)
 uv run python run.py ml-loop
 
-# Everything: crawl + analyze + report + loop + dashboard
+# Everything: crawl + analyze + loop + report + dashboard
 uv run python run.py daily
 
 # Rebuild the dashboard only
@@ -268,7 +268,7 @@ crawler in response to a 403.
 **Local (Windows) — the only thing that crawls.**
 
 1. `setup.bat` — `uv sync` to build the environment.
-2. `daily.bat` — crawl → report → predict/score → dashboard, printing live
+2. `daily.bat` — crawl → predict/score → report → dashboard, printing live
    progress while appending to `logs/daily.log`; then commits `data/` +
    `predictions/`, `git pull --rebase --autostash`, and pushes.
 3. `install_schedule.bat` — registers the `LuckyDaily` task (default 20:00).

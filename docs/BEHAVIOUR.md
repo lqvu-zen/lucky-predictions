@@ -53,7 +53,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **TK-03** A logged ticket is scored when its draw arrives, by hits and by position; the scored line keeps its algorithm and older lines keep their content. | A CLI W | `tests/test_scoring.py::test_scoring_keeps_the_algorithm_and_leaves_old_lines_alone`, `tests/test_scoring.py::test_position_accuracy_example` (data and maths only) |
 | **TK-04** The leaderboard ranks predictors by position score and shows the expected score beside it. It, the trend, the net result and the p-values use each predictor's current algorithm; the older record shows apart, and a ticket written after its draw counts in neither. | W CLI | `tests/test_scoring.py::test_older_and_after_draw_tickets_stay_out_of_the_current_record`, `tests/test_scoring.py::test_a_predictor_with_only_older_tickets_has_no_current_record`, `tests/test_scoring.py::test_the_scorecard_holds_the_position_score_and_the_expected_score`, `tests/test_scoring.py::test_p_values_use_only_the_current_algorithm`, `tests/test_dashboard.py::test_the_page_builds_with_and_without_an_older_record` (data only; the order and the older table's rendering are checked in a browser only) |
 | **TK-05** The consensus and every predictor's ticket for the next logged draw show right after the latest result, with the draw date; when that draw is also the next draw, the for-fun card shows the same for-fun tickets. | W | **untested** |
-| **TK-06** For a draw with a logged ticket, the for-fun lines and the position map's model pick show that ticket; for a draw with none they are computed: the model pick is the ticket `joint-grid` would log for the same draws, and the for-fun lines stay the same until a new result is stored. | W | `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`, `tests/test_dashboard.py::test_fun_lines_ignore_tickets_logged_for_an_earlier_draw`, `tests/test_dashboard.py::test_fun_lines_for_an_unlogged_draw_do_not_change_with_the_day`, `tests/test_dashboard.py::test_model_pick_shows_the_joint_ticket_logged_for_the_next_draw`, `tests/test_dashboard.py::test_model_pick_for_an_unlogged_draw_is_the_ticket_joint_grid_would_log` (payload only) |
+| **TK-06** For a draw with a logged ticket, the for-fun lines and the position map's model pick show that ticket; for a draw with none they are computed: the model pick is the ticket `joint-grid` would log for the same draws, and the for-fun lines stay the same until a new result is stored. The same holds in the daily report too, also when that same run logged the draw. | W CLI | `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`, `tests/test_dashboard.py::test_fun_lines_ignore_tickets_logged_for_an_earlier_draw`, `tests/test_dashboard.py::test_fun_lines_for_an_unlogged_draw_do_not_change_with_the_day`, `tests/test_dashboard.py::test_model_pick_shows_the_joint_ticket_logged_for_the_next_draw`, `tests/test_dashboard.py::test_model_pick_for_an_unlogged_draw_is_the_ticket_joint_grid_would_log`, `tests/test_report.py::test_the_report_shows_the_tickets_logged_for_the_next_draw`, `tests/test_report.py::test_a_draw_with_nothing_logged_still_gets_its_lines`, `tests/test_report.py::test_the_daily_report_shows_tickets_logged_by_the_same_run` (the W tests cover the payload only) |
 
 ## 4. Page and automation
 
@@ -61,9 +61,9 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | --- | --- | --- |
 | **PA-01** The dashboard builds as one file with a tab per game, and works opened from disk. | W | `tests/test_dashboard.py::test_build_writes_one_page_with_both_games` (build only) |
 | **PA-02** A failing analysis drops its card without breaking the page. | W | **untested** |
-| **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | **untested** |
+| **PA-03** The daily run finishes and rebuilds the page even when the crawl fails. | CLI A | `tests/test_report.py::test_the_daily_report_is_written_when_the_model_loop_or_the_ledger_fails` (a failing model loop or ledger only; a failing crawl is untested) |
 | **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
-| **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | `tests/test_evalue.py::test_it_runs_without_the_ml_extra` (the betting summary only) |
+| **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | `tests/test_evalue.py::test_it_runs_without_the_ml_extra` (the betting summary only), `tests/test_report.py::test_the_daily_report_builds_without_the_ml_extra` (the daily report) |
 | **PA-06** The daily run's pull succeeds, and keeps the edit, when a tracked file has an uncommitted change. | A | `tests/test_daily_bat.py::test_pull_succeeds_with_an_uncommitted_tracked_edit` (the pull command only) |
 | **PA-07** The page never scrolls sideways from 320px up; wide tables scroll inside their card. | W | **untested** |
 | **PA-08** Text is at least 12px and secondary text reaches 4.5:1 contrast. | W | `tests/test_dashboard.py::test_no_text_is_smaller_than_12px`, `tests/test_dashboard.py::test_secondary_text_is_readable_on_a_card` |
@@ -85,5 +85,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, TK-05, PA-02, PA-03, PA-04, PA-07, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-05, PA-06.
+- **Untested:** DA-02, TK-05, PA-02, PA-04, PA-07, PA-09.
+- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06.

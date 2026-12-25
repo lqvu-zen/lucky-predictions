@@ -4,12 +4,13 @@ Where draws come from and how a new one reaches the live site. Read this before 
 
 ## Flow
 
-The scheduled task runs `daily.bat`, which runs [`cmd_daily`](../../run.py): [`crawl`](../../src/crawler.py) both games, write the report, run the predict-then-score loop, build the dashboard. The batch file then commits `data/` and `predictions/`, pulls with rebase and autostash, then pushes. That push triggers [`deploy-pages`](../../.github/workflows/daily.yml), after a rebuild with `--no-crawl`.
+The scheduled task runs `daily.bat`, which runs [`cmd_daily`](../../run.py): [`crawl`](../../src/crawler.py) both games, run the predict-then-score loop, write the report, build the dashboard. The batch file then commits `data/` and `predictions/`, pulls with rebase and autostash, then pushes. That push triggers [`deploy-pages`](../../.github/workflows/daily.yml), after a rebuild with `--no-crawl`.
 
 [`fetch_pages`](../../src/crawler.py) gets an anti-bot cookie, POSTs to the ajaxpro endpoint and hands the returned HTML fragment to [`_parse_html`](../../src/crawler.py). [`crawl`](../../src/crawler.py) keeps existing records, adds unseen draw ids and rewrites the file sorted by date and id.
 
 ## Invariants
 
+- **The report is built after the loop.** It shows the tickets the loop logs.
 - **Existing records are never overwritten.** A draw is identified by its `id`.
 - **Only the PC crawls.** Runner IPs get a 403; see `CLAUDE.md`.
 - **The cloud commits nothing.** It would collide with the PC's next push.

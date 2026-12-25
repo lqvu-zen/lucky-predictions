@@ -37,7 +37,7 @@ uv run python run.py overfit power_655                # GA ticket: in-sample vs 
 uv run python run.py independence power_655           # does one draw predict the next?
 uv run python run.py optimal-ticket power_655         # greedy vs provably-optimal ticket
 uv run python run.py ml-loop                         # score past predictions + predict next
-uv run python run.py daily                           # crawl + analyze + report + loop + dashboard
+uv run python run.py daily                           # crawl + analyze + loop + report + dashboard
 ```
 
 Tests live in `tests/` (pytest). Run with `uv sync --extra ml --extra dev` then `uv run pytest`; `.github/workflows/tests.yml` runs them on push. They cover the fragile bits: HTML parsing, the draw schedule, scoring math, model ticket validity, and the stats/bankroll sanity. Also verify behaviour by running the CLI commands above.
@@ -84,8 +84,8 @@ a bug; don't "fix" the crawler in response to a 403.
 
 The split that follows from that:
 
-- **PC (the only thing that crawls).** `daily.bat` runs crawl → report → predict/score
-  loop → dashboard, printing live progress via `Tee-Object` while appending to
+- **PC (the only thing that crawls).** `daily.bat` runs crawl → predict/score
+  loop → report → dashboard, printing live progress via `Tee-Object` while appending to
   `logs/daily.log`, then `git add data predictions`, `git pull --rebase --autostash`,
   and pushes. `install_schedule.bat` registers the `LuckyDaily` task (default 20:00).
 - **Cloud (`.github/workflows/daily.yml`) — deploy only.** No `schedule:` cron. It

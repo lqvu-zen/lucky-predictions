@@ -8,6 +8,7 @@ import config
 import dashboard
 import pytest
 from bankroll import simulate
+from ml import ledger
 from randomness import _chi2_sf, summary
 
 RUN_PY = pathlib.Path(__file__).resolve().parent.parent / "run.py"
@@ -25,6 +26,7 @@ def one_in_the_morning_in_vietnam_on_a_utc_machine(tmp_path, monkeypatch):
 
     monkeypatch.setattr(analyze, "datetime", Clock)
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(ledger, "LEDGER_PATH", tmp_path / "ledger.jsonl")
     draws = [{"date": "2026-12-20", "id": "00001", "result": [1, 2, 3, 4, 5, 6]},
              {"date": "2026-12-22", "id": "00002", "result": [7, 8, 9, 10, 11, 12]}]
     for product in config.PRODUCTS.values():
