@@ -33,10 +33,9 @@ def test_sampler_ticket_valid(game):
 
 def test_ml_models_valid():
     pytest.importorskip("sklearn")
-    from ml import chain, gap, positional
+    from ml import chain, positional
     p = get_product("power_655")
     _assert_valid(positional.predict_next("power_655")["ticket"], p)
-    _assert_valid(gap.predict_next("power_655")["ticket"], p)
     _assert_valid(chain.predict_next("power_655")["ticket"], p)
 
 

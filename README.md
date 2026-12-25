@@ -67,8 +67,6 @@ ascending (p1 < p2 < … < p6):
   position, predict that position's value.
 - **Joint number×position** — the counted grid `P(number k at position p)`;
   matches the closed-form order-statistic law and renders as a heatmap.
-- **Gap / spacing** — Ridge regressors on the gaps between consecutive numbers
-  (p1, p2−p1, …), reconstructed into a ticket by cumulative sum.
 - **Conditional (autoregressive)** — predicts p1, then each position from the
   previous one, respecting the ascending order.
 - **Per-position classifier** — a LogisticRegression per position predicting
@@ -99,7 +97,6 @@ lucky-predictions/
 │   └── ml/
 │       ├── positional.py    # ordered-position model (ridge / gb)
 │       ├── joint.py         # joint number×position grid
-│       ├── gap.py           # spacing model
 │       ├── chain.py         # conditional / autoregressive
 │       ├── perpos.py        # per-position classifiers (logreg / hgb / mlp)
 │       ├── decode.py        # prediction -> most-likely ticket; noise-free score

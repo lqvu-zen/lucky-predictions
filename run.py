@@ -224,23 +224,6 @@ def cmd_ml_predict_pos(args) -> None:
     print("\n(Ordered framing makes prettier tickets, but still can't beat random odds.)")
 
 
-def cmd_ml_backtest_gap(args) -> None:
-    _need_ml()
-    from ml import gap
-    print()
-    print(gap.format_backtest(gap.backtest(args.product, test_draws=args.test)))
-
-
-def cmd_ml_predict_gap(args) -> None:
-    _need_ml()
-    from ml import gap
-    e = gap.predict_next(args.product)
-    print(f"\n{e['product']} - gap/spacing model, next draw {e['target_date']}:")
-    print("  ticket:", _fmt_line(e["ticket"]))
-    print("  predicted gaps:", e["gaps"])
-    print("\n(Models the spacing between numbers - for fun, no real edge.)")
-
-
 def cmd_ml_backtest_chain(args) -> None:
     _need_ml()
     from ml import chain
@@ -298,7 +281,7 @@ def _run_ml_loop(verbose=True):
     from datetime import datetime as _dt
     from functools import partial
 
-    from ml import (chain, decode, gap, joint, ledger, perpos, positional,
+    from ml import (chain, decode, joint, ledger, perpos, positional,
                     sampler, score)
 
     newly = score.score_pending()
@@ -326,7 +309,6 @@ def _run_ml_loop(verbose=True):
 
         for model, predict_fn in (
                 ("joint-grid", joint.predict_next),
-                ("gap-ridge", gap.predict_next),
                 ("chain-ridge", chain.predict_next),
                 ("perpos-clf", partial(perpos.predict_next, kind="logreg")),
                 ("perpos-hgb", partial(perpos.predict_next, kind="hgb")),
@@ -625,15 +607,6 @@ def main() -> None:
     ppj = sub.add_parser("ml-predict-joint", help="joint number x position next-draw ticket")
     ppj.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
     ppj.set_defaults(func=cmd_ml_predict_joint)
-
-    pbg = sub.add_parser("ml-backtest-gap", help="gap/spacing model backtest")
-    pbg.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
-    pbg.add_argument("--test", type=int, default=120)
-    pbg.set_defaults(func=cmd_ml_backtest_gap)
-
-    ppg = sub.add_parser("ml-predict-gap", help="gap/spacing next-draw ticket")
-    ppg.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")
-    ppg.set_defaults(func=cmd_ml_predict_gap)
 
     pbc = sub.add_parser("ml-backtest-chain", help="conditional (autoregressive) backtest")
     pbc.add_argument("product", nargs="?", choices=list(PRODUCTS), default="power_655")

@@ -1,6 +1,6 @@
 # How the models work — and how we know they don't
 
-This project keeps six families of **position-based** models (nine predictors). They all sort each draw's six
+This project keeps five families of **position-based** models (eight predictors). They all sort each draw's six
 numbers ascending (p1 < p2 < … < p6) and reason about *where* numbers land. None
 of them beats random odds, and most of the project's effort goes into
 **demonstrating that rigorously** rather than into the models themselves.
@@ -27,7 +27,7 @@ all arrive at the same place.
 
 ---
 
-## The six model families
+## The five model families
 
 ### 1. Positional regression — `ml/positional.py`
 
@@ -61,18 +61,12 @@ loss falls steadily as weight moves from history to the law, and CV picks the
 law outright (6/55: raw counts 3.3873 nats → law 3.3630). So the joint model's
 ticket is the law's optimum — `1-11-22-33-44-55` for 6/55 — every draw.
 
-### 3. Gap / spacing — `ml/gap.py`
-
-Models the *distances* between consecutive numbers (p1, p2−p1, p3−p2, …) and
-rebuilds a ticket by cumulative sum. A different parameterisation of the same
-structure.
-
-### 4. Conditional / autoregressive — `ml/chain.py`
+### 3. Conditional / autoregressive — `ml/chain.py`
 
 Predicts p1, then each position conditioned on the previous one, respecting the
 ascending order.
 
-### 5. Per-position classifiers — `ml/perpos.py`
+### 4. Per-position classifiers — `ml/perpos.py`
 
 A classifier per position predicting *which number* lands there — the
 trained-ML version of the joint grid. Three learners: logistic regression
@@ -91,7 +85,7 @@ Every learner improved the more it was told to ignore its features, and none
 beat plain frequencies. A stronger learner is not a route to an edge; it is a
 more expensive way to rediscover the same position law.
 
-### 6. Empirical sampler — `ml/sampler.py`
+### 5. Empirical sampler — `ml/sampler.py`
 
 Samples each position from its real historical distribution instead of taking
 the mode. Produces varied but position-realistic tickets.
@@ -127,14 +121,17 @@ mostly luck; this number has none. Expected score as a share of the ceiling,
 | positional-ridge | 69% | 98% | 98% |
 | positional-gb | 69% | 97% | 98% |
 | chain-ridge | 69% | 95% | 98% |
-| gap-ridge | 70% | 98% | 98% |
+| gap-ridge (retired) | 70% | 98% | 98% |
 | perpos-clf | 84% | 98% | 99% |
 | perpos-hgb (new) | — | 97% | 96% |
 | perpos-mlp (new) | — | 98% | 98% |
 | joint-grid | 98% | 100% | 100% |
 | consensus | 63% | position vote | position vote |
 
-("before" is the average over each predictor's logged 6/55 tickets.) Every model
+("before" is the average over each predictor's logged 6/55 tickets.)
+`gap-ridge`, a ridge model of the distances between consecutive numbers, was retired
+on 2026-12-25 because it gave the same 6/55 ticket as `positional-ridge` in 60 of 60
+replayed draws; its record still counts. Every model
 now sits just under the ceiling and none can pass it: the ceiling is the law's
 own best ticket. Mean *hits* did not change and cannot — any ticket averages
 `k²/N`.
@@ -162,7 +159,7 @@ guaranteed.
 
 ## How we know none of it works
 
-Six models all landing near baseline is suggestive, not proof. Five independent
+Five models all landing near baseline is suggestive, not proof. Five independent
 tests make it rigorous. Figures are Power 6/55.
 
 ### The information floor — `run.py proper-score`

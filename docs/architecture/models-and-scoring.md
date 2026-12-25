@@ -21,6 +21,7 @@ A regression model turns its output into a ticket through [`decode`](../../src/m
 - **A bet is fixed before its draw.** The staking plan in [`wealth_path`](../../src/ml/evalue.py) estimates nothing from the draw it bets on, which is what makes checking after every draw safe.
 - **[`SHARES`](../../src/ml/evalue.py) are never retuned on the recorded scores.** Retuning voids the bound.
 - **The bar counts every bet opened.** It grows with each model and algorithm that has a scored line, older algorithms included.
+- **A retired predictor's record still counts.** It gets no new ticket, but its logged tickets are still scored, its record stays in the scorecard and in the correction of [`with_observed`](../../src/ml/ceiling.py), and its bets stay in [`summary`](../../src/ml/evalue.py). Dropping a predictor's record after seeing it would hide a comparison that was made.
 - **The joint model is pure Python.** The dashboard and daily report import it without the `ml` extra.
 
 ## Recipe
@@ -40,6 +41,14 @@ To change a predictor's method:
 4. Bump `consensus` when its voting rule or its set of voters changes, not when one voter is bumped.
 5. Refresh that test's literal, and its algorithm number, from a ticket the new method has logged. Until then the model's case is skipped.
 
+To retire a predictor:
+
+1. Unregister it in [`_run_ml_loop`](../../run.py).
+2. Delete its module, its commands in [`main`](../../run.py) and its steps in `train_all.bat` and `predict_all.bat`.
+3. Keep its entry in [`METHOD_CHANGES`](../../src/ml/ledger.py). Without it, its older tickets become its current record.
+4. Leave its ledger and scored lines as they are.
+5. Bump `consensus` in the same commit: its set of voters has changed.
+
 ## Gotchas
 
 - **The leaderboard is mostly luck.** Judge a model change by [`law_pos_score`](../../src/ml/decode.py), not by realized score over a few dozen draws.
@@ -49,4 +58,4 @@ To change a predictor's method:
 
 ## Flagged / unverified
 
-- The chain, gap, per-position classifier, sampler, genetic, residual and independence modules were not read; only their callers were.
+- The chain, per-position classifier, sampler, genetic, residual and independence modules were not read; only their callers were.

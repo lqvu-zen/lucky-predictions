@@ -29,6 +29,7 @@ LEDGER_PATH = PRED_DIR / "ledger.jsonl"
 
 _MODE_DECODING = "2026-09-29T21:52:14"
 _OVERDUE_FROM_LAST_DRAW = "2026-12-24T14:24:03"
+_GAP_RIDGE_RETIRED = "2026-12-25T10:06:57"
 
 METHOD_CHANGES: dict[str, tuple[str, ...]] = {
     "positional-ridge": (_MODE_DECODING,),
@@ -37,7 +38,7 @@ METHOD_CHANGES: dict[str, tuple[str, ...]] = {
     "chain-ridge": (_MODE_DECODING,),
     "perpos-clf": (_MODE_DECODING,),
     "joint-grid": (_MODE_DECODING,),
-    "consensus": (_MODE_DECODING,),
+    "consensus": (_MODE_DECODING, _GAP_RIDGE_RETIRED),
     "fun-overdue": (_OVERDUE_FROM_LAST_DRAW,),
 }
 

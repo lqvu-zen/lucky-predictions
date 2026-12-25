@@ -343,6 +343,10 @@ sharper measurement and better decision rules, not as a route to an edge.
       every draw. The bar rises with every bet opened.
 - [x] 35. **Several lines at once** — `src/portfolio.py`, `run.py portfolio`,
       dashboard card.
+- [x] 37. **Retire gap-ridge** — on 6/55 it gave the same ticket as
+      positional-ridge in 60 of 60 replayed draws (20 of 60 on 6/45). It gets no
+      new ticket in either game; its logged tickets are still scored and its
+      record, bets and place in the correction stay.
 
 ## C. Data quality
 

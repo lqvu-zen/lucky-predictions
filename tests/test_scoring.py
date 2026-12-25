@@ -7,7 +7,7 @@ from collections import Counter
 import config
 import predict
 import pytest
-from ml import ceiling, chain, decode, gap, joint, ledger, perpos, positional, sampler, score
+from ml import ceiling, chain, decode, evalue, joint, ledger, perpos, positional, sampler, score
 from ml.score import hits_and_pos
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -87,7 +87,7 @@ def test_each_new_ticket_is_logged_once_with_its_algorithm(record, monkeypatch):
              "id": f"{i:05d}",
              "result": sorted((i * 7 + 8 * j) % product.max_value + 1 for j in range(6))}
             for i in range(60)])
-    for module in (positional, gap, chain, perpos):
+    for module in (positional, chain, perpos):
         monkeypatch.setattr(module, "predict_next", lambda name, kind=None: {
             "target_date": next_draws[name], "ticket": SPREAD})
     spec = importlib.util.spec_from_file_location("run", ROOT / "run.py")
@@ -98,13 +98,14 @@ def test_each_new_ticket_is_logged_once_with_its_algorithm(record, monkeypatch):
     run._run_ml_loop(verbose=False)
 
     lines = ledger.load()
-    assert Counter(line["game"] for line in lines) == {"power_655": 15, "power_645": 15}
-    assert len({(line["game"], line["model"]) for line in lines}) == 30
+    assert Counter(line["game"] for line in lines) == {"power_655": 14, "power_645": 14}
+    assert len({(line["game"], line["model"]) for line in lines}) == 28
     for line in lines:
         assert line["target_date"] == next_draws[line["game"]]
     algorithms = {line["model"]: line.get("algorithm") for line in lines}
     assert algorithms["chain-ridge"] == 2
     assert algorithms["sampler"] == 1
+    assert "gap-ridge" not in algorithms
 
 
 def test_scoring_keeps_the_algorithm_and_leaves_old_lines_alone(record):
@@ -206,6 +207,27 @@ def test_p_values_use_only_the_current_algorithm(record):
     assert [(r["model"], r["scored"], r["score"]) for r in result["observed"]] == [
         ("positional-ridge", 2, pytest.approx(1 / 12))]
     assert result["n_models"] == 1
+
+
+def test_a_retired_predictors_tickets_are_still_scored_and_counted(record):
+    _write(config.get_product("power_645").raw_path,
+           [{"date": "2026-12-25", "id": "01606", "result": [1, 9, 20, 21, 22, 27]}])
+    _write(score.SCORED_PATH, [
+        _scored("gap-ridge", OLD_VERSION, "2026-09-27", 0, 0),
+        _scored("sampler", NEW_VERSION, "2026-10-02", 1, 1)])
+    _write(ledger.LEDGER_PATH, [
+        _pending("gap-ridge", "2026-12-23T20:00:05", "2026-12-25", algorithm=2)])
+
+    score.score_pending()
+    game = score.rebuild_scorecard()["games"]["power_645"]
+
+    assert (game["models"]["gap-ridge"]["algorithm"],
+            game["models"]["gap-ridge"]["scored"]) == (2, 1)
+    assert [(r["model"], r["algorithm"]) for r in game["older"]] == [("gap-ridge", 1)]
+    observed = ceiling.with_observed(
+        "power_645", ceiling.simulate("power_645", n_draws=20, n_sims=200))
+    assert observed["n_models"] == 2
+    assert evalue.summary("power_645")["bets"] == 3
 
 
 LOGGED_VOTERS = {

@@ -9,7 +9,7 @@ import sys
 import config
 import dashboard
 import pytest
-from ml import chain, gap, ledger, perpos, positional, score
+from ml import chain, ledger, perpos, positional, score
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NEXT_DRAW = {"power_655": "2026-12-24", "power_645": "2026-12-25"}
@@ -223,7 +223,7 @@ def test_a_daily_run_that_scores_keeps_a_ledger_line_that_is_not_an_object(
     monkeypatch.setattr(score, "PRED_DIR", tmp_path)
     monkeypatch.setattr(score, "SCORED_PATH", tmp_path / "scored.jsonl")
     monkeypatch.setattr(score, "SCORECARD_PATH", tmp_path / "scorecard.json")
-    for module in (positional, gap, chain, perpos):
+    for module in (positional, chain, perpos):
         monkeypatch.setattr(module, "predict_next", lambda name, kind=None: {
             "target_date": NEXT_DRAW[name], "ticket": [1, 9, 18, 27, 36, 45]})
     _log("power_655", "2026-12-22", models={"fun-random"})
