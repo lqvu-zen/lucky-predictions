@@ -1,6 +1,6 @@
 # Lucky Predictions: project status
 
-Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-25 08:30 (UTC+7).
+Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-25 08:29 (UTC+7).
 
 ## Roles
 
@@ -22,10 +22,9 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 
 ## Plans
 
-No open plan.
-
 | Plan | What | File |
 |---|---|---|
+| 0.3.0 | A bad ledger line does not stop the site. One step (fix-bug), not started | `docs/plans/release-0.3.0.md` |
 | 0.2.0 | A daily run that publishes. All 10 steps done 2026-12-25; closed. No tag or release, and the version number is unchanged | `docs/archive/release-0.2.0.md` |
 
 ## Where we are (2026-12-25)
@@ -59,7 +58,6 @@ Any time:
 
 ## Follow-ups, not planned
 
-- A ledger line that is JSON but not an object stops the daily run (step 10).
 - `run.py predict` still recomputes instead of showing the logged tickets (step 10).
 - `tests/test_scoring.py` needs the `ml` extra to collect (step 3).
 - Weak tests: the same-run report test uses a fake model loop (step 10); the phone-row and resize tests miss name wrapping and the naming function (step 7).
@@ -75,6 +73,7 @@ None.
 
 ## Decision log
 
+- 2026-12-25 08:29: **Start a 0.3.0 plan with only the ledger fix.** One bad line in the ledger could stop the site from updating; the other 0.2.0 follow-ups stay unplanned.
 - 2026-12-24 14:28: **Put step 6's three follow-ups in 0.2.0 as steps 8, 9 and 10.** "Most overdue" in Vietnam time (a bug, before the features), one model pick before and after logging, and logged tickets in the daily report.
 - 2026-12-24 13:45: **Put the dashboard redesign's follow-ups in 0.2.0: the two-tickets bug as step 6, the leftovers as step 7.** The bug goes before the features; the polish goes last.
 - 2026-12-24 12:41: **The 160 `bf` tickets were probably a mistake; leave them out of every score.** Those inspected were created after their draw. Their lines stay in the files (0.2.0 step 3, D1).
