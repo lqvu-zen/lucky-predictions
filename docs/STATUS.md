@@ -1,6 +1,6 @@
 # Lucky Predictions: project status
 
-Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-24 14:28 (UTC+7).
+Kept by the project manager (`/devflow:manage-project`). **This file is the master.** Coding sessions **read** it but don't edit it: plan progress goes in each plan's own Status table. Last updated 2026-12-25 08:30 (UTC+7).
 
 ## Roles
 
@@ -22,31 +22,50 @@ Kept by the project manager (`/devflow:manage-project`). **This file is the mast
 
 ## Plans
 
+No open plan.
+
 | Plan | What | File |
 |---|---|---|
-| 0.2.0 | A daily run that publishes. Steps 1 (daily push with uncommitted edits), 2 (honest significance) and 6 (two for-fun tickets for one draw) done. Then 8 (Vietnam time for "Most overdue"), 3 to 5 (one record per algorithm, bet against chance, several lines at once), 9 and 10 (one model pick, report shows logged tickets) and 7 (dashboard leftovers), not started. Other ideas are in `docs/ROADMAP.md` | `docs/plans/release-0.2.0.md` |
+| 0.2.0 | A daily run that publishes. All 10 steps done 2026-12-25; closed. No tag or release, and the version number is unchanged | `docs/archive/release-0.2.0.md` |
 
-## Where we are (2026-12-24)
+## Where we are (2026-12-25)
 
-- The daily task crawls, scores and pushes; GitHub Pages redeploys on each push. No releases or tags.
-- 92 tests pass (CI green on 67e998f).
-- Draws on record: 6/55 up to 2026-12-22.
-- Landed: `6269ee9` adopted devflow (pushed 2026-12-24, tests green).
+- The daily task crawls, scores and pushes; GitHub Pages redeploys on each data push. No releases or tags.
+- 175 tests pass, 1 skipped; CI green on 0578936.
+- Draws on record: 6/55 up to 2026-12-24, 6/45 up to 2026-12-23.
+- The live site was last deployed 2026-12-24 20:00, before steps 5, 7 and 9 landed. They go live with the next data push.
+- `logs/daily.log` shows both 2026-12-24 runs that stashed uncommitted edits, restored them and pushed (step 1).
 - Landed: `0266c59` the daily push pulls with `--autostash` (step 1).
-- Landed: `c78be03` the ceiling report no longer flags a false discovery (step 2, card left).
-- Landed: `15b58f6` dashboard readable on phones, section bar, tickets card (outside the plan).
-- Landed: `c9bc530` both comparisons on the ceiling card (step 2 done).
-- Landed: `28d635a` the dashboard shows the logged tickets instead of recomputing them (step 6).
+- Landed: `c78be03`, `c9bc530` no false discovery on the ceiling card (step 2).
+- Landed: `49f8cce`, `d4129b9` one track record per algorithm (step 3).
+- Landed: `475612b` each predictor bets against chance (step 4).
+- Landed: `0d5c149` wheel, random and spread-out lines compared (step 5).
+- Landed: `28d635a` the dashboard shows the logged tickets (step 6).
+- Landed: `d49f04f` dashboard leftovers on phones, fonts and table names (step 7).
+- Landed: `c99aa55` "Most overdue" counts from the Vietnam date (step 8).
+- Landed: `ec82606` the same model pick before and after logging (step 9).
+- Landed: `4f20686` the daily report shows the logged tickets (step 10).
 
 ## Vu Le-Quang to do
 
-- Review `docs/BEHAVIOUR.md`.
-- Check `logs/daily.log` after a daily run with an uncommitted edit (step 1).
-- Look at the dashboard on a real phone (15b58f6 was checked in headless Edge only).
-- Look at the for-fun card and the number × position map after the next deploy (step 6).
-- Before 0.2.0 step 3: change D2 (the leaderboard restarts at the current algorithms) in the plan if the default is wrong.
+After the next daily run (2026-12-25 20:00):
 
-## Open GitHub issues (checked 2026-12-24)
+- Look at the live page on a real phone, and rotate it: past predictions, the several-lines and betting cards, the leaderboard, the model pick, the for-fun card and the number × position map (steps 3 to 7 and 9).
+- Compare `reports/latest.md` with the page (step 10).
+
+Any time:
+
+- Review `docs/BEHAVIOUR.md`.
+
+## Follow-ups, not planned
+
+- A ledger line that is JSON but not an object stops the daily run (step 10).
+- `run.py predict` still recomputes instead of showing the logged tickets (step 10).
+- `tests/test_scoring.py` needs the `ml` extra to collect (step 3).
+- Weak tests: the same-run report test uses a fake model loop (step 10); the phone-row and resize tests miss name wrapping and the naming function (step 7).
+- Page wording and style: "no record yet" beside an older record (step 3), the unstyled "model pick" label (step 9), "1 hits" in the history (step 7).
+
+## Open GitHub issues (checked 2026-12-25)
 
 None.
 
