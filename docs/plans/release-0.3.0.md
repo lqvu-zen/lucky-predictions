@@ -45,4 +45,4 @@ Behaviour map: PA-03 (CLI, A).
 
 | Step | State |
 | --- | --- |
-| 1 A ledger line that is not an object stops the daily run | in progress (2026-12-25 08:30), waiting for the maintainer's yes |
+| 1 A ledger line that is not an object stops the daily run | done (2026-12-25, c890db2), CI green |
