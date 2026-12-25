@@ -367,8 +367,20 @@ def _run_ml_loop(verbose=True):
     return score.rebuild_scorecard()
 
 
+def _warn_of_bad_ledger_lines() -> None:
+    from ml import ledger
+    try:
+        numbers = ledger.bad_line_numbers()
+    except (OSError, ValueError):
+        return
+    for number in numbers:
+        print(f"[ledger] line {number} is not a prediction, "
+              "ignored and left in the file", file=sys.stderr)
+
+
 def cmd_ml_loop(args) -> None:
     _need_ml()
+    _warn_of_bad_ledger_lines()
     card = _run_ml_loop(verbose=True)
     print("\nRolling scorecard:")
     for name, g in card["games"].items():
@@ -483,6 +495,7 @@ def cmd_daily(args) -> None:
         print(f"[ml] loop skipped: {type(e).__name__}: {e}", file=sys.stderr)
 
     _step(3, 4, "Build daily report")
+    _warn_of_bad_ledger_lines()
     today = datetime.now(VN_TZ).strftime("%Y-%m-%d")
     parts = [
         f"# Lucky Predictions daily report - {today}",

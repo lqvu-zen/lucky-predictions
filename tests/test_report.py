@@ -9,7 +9,7 @@ import sys
 import config
 import dashboard
 import pytest
-from ml import ledger
+from ml import chain, gap, ledger, perpos, positional, score
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NEXT_DRAW = {"power_655": "2026-12-24", "power_645": "2026-12-25"}
@@ -191,6 +191,58 @@ def test_the_daily_report_is_written_when_the_model_loop_or_the_ledger_fails(
         section = _section(latest, name)
         assert _pick(section) == COMPUTED_PICK[name]
         assert set(_rows(section)) == set(STRATEGIES)
+    assert built == [True]
+
+
+def _ledger_warnings(err, line_number):
+    return [line for line in err.splitlines()
+            if "ledger" in line and f"line {line_number}" in line]
+
+
+@pytest.mark.parametrize("bad", ["[1,  2]", "5", "null", '"text"'])
+def test_a_ledger_line_that_is_not_an_object_does_not_stop_the_daily_run(
+        bad, run, built, monkeypatch, capsys):
+    ledger.LEDGER_PATH.write_text(bad + "\n", encoding="utf-8")
+    for name in NEXT_DRAW:
+        _log(name, NEXT_DRAW[name])
+    before = ledger.LEDGER_PATH.read_bytes()
+    monkeypatch.setattr(run, "_run_ml_loop", lambda verbose: None)
+
+    _daily(run)
+
+    for report in _reports(run):
+        for name in NEXT_DRAW:
+            _assert_shows_logged(report, name)
+    assert built == [True]
+    assert len(_ledger_warnings(capsys.readouterr().err, 1)) == 1
+    assert ledger.LEDGER_PATH.read_bytes() == before
+
+
+def test_a_daily_run_that_scores_keeps_a_ledger_line_that_is_not_an_object(
+        run, built, monkeypatch, tmp_path):
+    monkeypatch.setattr(score, "PRED_DIR", tmp_path)
+    monkeypatch.setattr(score, "SCORED_PATH", tmp_path / "scored.jsonl")
+    monkeypatch.setattr(score, "SCORECARD_PATH", tmp_path / "scorecard.json")
+    for module in (positional, gap, chain, perpos):
+        monkeypatch.setattr(module, "predict_next", lambda name, kind=None: {
+            "target_date": NEXT_DRAW[name], "ticket": [1, 9, 18, 27, 36, 45]})
+    _log("power_655", "2026-12-22", models={"fun-random"})
+    with ledger.LEDGER_PATH.open("a", encoding="utf-8") as f:
+        f.write("[1,  2]\n")
+    _log("power_645", "2026-12-22", models={"fun-random"})
+
+    _daily(run)
+
+    lines = ledger.LEDGER_PATH.read_text(encoding="utf-8").splitlines()
+    assert lines[1] == "[1,  2]"
+    assert [json.loads(lines[i])["scored"] for i in (0, 2)] == [True, True]
+    assert lines.count("[1,  2]") == 1
+    assert len(lines) > 3
+    scored = (tmp_path / "scored.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["game"] for line in scored] == ["power_655", "power_645"]
+    card = json.loads((tmp_path / "scorecard.json").read_text(encoding="utf-8"))
+    assert {name: game["next_prediction"]["target_date"]
+            for name, game in card["games"].items()} == NEXT_DRAW
     assert built == [True]
 
 

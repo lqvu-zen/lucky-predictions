@@ -49,7 +49,8 @@ def _results_map(game: str) -> dict[str, list[int]]:
 
 
 def score_pending() -> list[dict]:
-    entries = ledger.load()
+    lines = ledger.read_lines()
+    entries = [value for _, _, value in lines if isinstance(value, dict)]
     if not entries:
         return []
     cache: dict[str, dict] = {}
@@ -84,8 +85,10 @@ def score_pending() -> list[dict]:
             for r in newly:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         with ledger.LEDGER_PATH.open("w", encoding="utf-8") as f:
-            for e in entries:
-                f.write(json.dumps(e, ensure_ascii=False) + "\n")
+            for _, text, value in lines:
+                if isinstance(value, dict):
+                    text = json.dumps(value, ensure_ascii=False)
+                f.write(text + "\n")
     return newly
 
 

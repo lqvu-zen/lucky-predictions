@@ -13,6 +13,7 @@ A regression model turns its output into a ticket through [`decode`](../../src/m
 - **The score rewards the most likely value per position, not the mean.** Rounding a regressor's mean drops it to the level of a random ticket.
 - **Scoring is by draw date.** An entry whose `target_date` never gets a result stays pending.
 - **One entry per game, model and target date.** [`pending_keys`](../../src/ml/ledger.py) is what stops a second run logging duplicates.
+- **A ledger line that is not an object is ignored, never deleted.** [`load`](../../src/ml/ledger.py) skips it, [`score_pending`](../../src/ml/score.py) writes its text back unchanged, and the [daily run](../../run.py) warns with its line number. Rewrite the ledger from [`read_lines`](../../src/ml/ledger.py), not from `load`.
 - **One record per algorithm.** A model's number is one plus its entries in [`METHOD_CHANGES`](../../src/ml/ledger.py). [`algorithm_of`](../../src/ml/ledger.py) reads the stamp, or, on a line logged before stamps existed, compares its `version` (when it was made) with those times. Never use `target_date` for this: a draw can hold tickets made on both sides of a change.
 - **A ticket written after its draw counts nowhere.** Its `version` is one of [`AFTER_DRAW_VERSIONS`](../../src/ml/ledger.py); it stays in the scored file but is in neither record, nor in the trend or history.
 - **Consensus is logged last.** It votes over the unscored entries already logged for that draw.

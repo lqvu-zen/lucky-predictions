@@ -67,11 +67,21 @@ def append(entry: dict) -> None:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def load() -> list[dict]:
+def read_lines() -> list[tuple[int, str, object]]:
     if not LEDGER_PATH.exists():
         return []
     with LEDGER_PATH.open("r", encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        return [(number, line.rstrip("\n"), json.loads(line))
+                for number, line in enumerate(f, start=1) if line.strip()]
+
+
+def load() -> list[dict]:
+    return [value for _, _, value in read_lines() if isinstance(value, dict)]
+
+
+def bad_line_numbers() -> list[int]:
+    return [number for number, _, value in read_lines()
+            if not isinstance(value, dict)]
 
 
 def find(game: str, target_date: str) -> list[dict]:
