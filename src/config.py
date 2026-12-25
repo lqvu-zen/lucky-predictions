@@ -29,13 +29,10 @@ _WD = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 class Product:
     name: str            # internal key, e.g. "power_655"
     label: str           # human label, e.g. "Power 6/55"
-    url: str             # ajaxpro endpoint
-    key: str             # magic "Key" value the endpoint expects
-    array_rows: int      # ArrayNumbers row count (5 for 655, 6 for 645)
+    url: str
     min_value: int
     max_value: int
     main_count: int      # numbers that count (6); result also has 1 bonus
-    referer: str
     draw_days: tuple = ()   # weekdays draws happen (Mon=0..Sun=6)
     draw_hour: int = 18     # draws at 18:00 Vietnam time
     ticket_cost: int = 10000            # VND per line
@@ -64,18 +61,15 @@ class Product:
         return today  # unreachable if draw_days non-empty
 
 
-_BASE = "https://vietlott.vn/ajaxpro/Vietlott.PlugIn.WebParts."
+_BASE = "https://vietlott.vn/vi/san-pham/"
 
 POWER_655 = Product(
     name="power_655",
     label="Power 6/55",
-    url=_BASE + "Game655CompareWebPart,Vietlott.PlugIn.WebParts.ashx",
-    key="23bbd667",
-    array_rows=5,
+    url=_BASE + "power-6-55/ket-qua.html",
     min_value=1,
     max_value=55,
     main_count=6,
-    referer="https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-655",
     draw_days=(_WD["Tue"], _WD["Thu"], _WD["Sat"]),
     prize_tiers=((3, 50_000), (4, 500_000), (5, 40_000_000), (6, 30_000_000_000)),
 )
@@ -83,13 +77,10 @@ POWER_655 = Product(
 POWER_645 = Product(
     name="power_645",
     label="Power 6/45",
-    url=_BASE + "Game645CompareWebPart,Vietlott.PlugIn.WebParts.ashx",
-    key="8290fce2",
-    array_rows=6,
+    url=_BASE + "mega-6-45/ket-qua.html",
     min_value=1,
     max_value=45,
     main_count=6,
-    referer="https://vietlott.vn/vi/trung-thuong/ket-qua-trung-thuong/winning-number-645",
     draw_days=(_WD["Wed"], _WD["Fri"], _WD["Sun"]),
     prize_tiers=((3, 30_000), (4, 300_000), (5, 10_000_000), (6, 12_000_000_000)),
 )

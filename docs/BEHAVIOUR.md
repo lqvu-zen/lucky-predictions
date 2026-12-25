@@ -25,8 +25,8 @@ Each entry is one line the user would recognise, **every surface** it appears on
 
 | Behaviour | Surfaces | Guarded by |
 | --- | --- | --- |
-| **DA-01** New draws are read from the site's table with ISO dates; an empty answer adds nothing. | CLI A | `tests/test_crawler.py::test_parses_rows_and_converts_dates`, `tests/test_crawler.py::test_empty_html_is_safe` (parsing only) |
-| **DA-02** A crawl keeps existing draws, adds only unseen ids and keeps them sorted. | CLI A | **untested** |
+| **DA-01** New draws are read from each game's results page with ISO dates; a first page without draws fails that game's crawl and leaves its stored draws alone. | CLI A | `tests/test_crawler.py::test_parses_rows_and_converts_dates`, `tests/test_crawler.py::test_empty_html_is_safe`, `tests/test_crawler.py::test_a_645_row_has_six_numbers_and_no_bonus`, `tests/test_crawler.py::test_the_first_two_pages_are_the_newest_draws`, `tests/test_crawler.py::test_each_game_is_read_from_its_own_results_page`, `tests/test_crawler.py::test_an_empty_first_page_is_an_error_and_leaves_the_stored_file_alone`, `tests/test_crawler.py::test_an_empty_later_page_keeps_the_draws_already_read` (a sample of the pages, not the live site) |
+| **DA-02** A crawl keeps existing draws, adds only unseen ids and keeps them sorted. | CLI A | `tests/test_crawler.py::test_a_crawl_keeps_stored_draws_and_adds_only_unseen_ones_in_order` |
 | **DA-03** Only the six main numbers count; the 6/55 bonus is shown apart. | W CLI | `tests/test_scoring.py::test_uses_only_main_numbers` (scoring only) |
 | **DA-04** The next draw date follows each game's days and 18:00 Vietnam time. | W CLI A | `tests/test_config.py::test_next_draw_date_schedule` |
 
@@ -79,6 +79,7 @@ Every bug found after a release gets one line here, in the same change as its fi
 - No issue (live, 2026-12-24): the for-fun card recomputed a logged ticket and showed another 'overdue' line for the same draw; should have been caught by a TK test comparing the page's for-fun lines with the logged tickets; added TK-06 and `tests/test_dashboard.py::test_fun_lines_show_the_tickets_logged_for_the_next_draw`.
 - No issue (live, 2026-12-24): "Most overdue" counted from the machine's date, one day short on a UTC runner between 00:00 and 07:00 Vietnam time; should have been caught by an ST-01 test with a clock on which the machine's date and the Vietnam date differ; added `tests/test_stats.py::test_dashboard_overdue_counts_from_the_vietnam_date` and `::test_analyze_and_daily_report_overdue_count_from_the_vietnam_date`.
 - No issue (live, 2026-12-25): a line in `predictions/ledger.jsonl` that is valid JSON but not an object stopped the daily run before the report and the page; should have been caught by a PA-03 test with such a line, since the ledger case covered only a line that is not JSON; added `tests/test_report.py::test_a_ledger_line_that_is_not_an_object_does_not_stop_the_daily_run` and `::test_a_daily_run_that_scores_keeps_a_ledger_line_that_is_not_an_object`.
+- No issue (live, 2026-12-25): vietlott.vn was rebuilt, so both games' crawls returned 404; no offline test can see the site change, and the daily run's own "skipped" message is what caught it; added `tests/test_crawler.py::test_each_game_is_read_from_its_own_results_page`, `::test_the_first_two_pages_are_the_newest_draws` and `::test_a_crawl_keeps_stored_draws_and_adds_only_unseen_ones_in_order`, which pin the new pages, and `::test_an_empty_first_page_is_an_error_and_leaves_the_stored_file_alone`, so a page that changes again without a 404 is reported too.
 
 ## Harness escapes
 
@@ -88,5 +89,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, TK-05, PA-02, PA-04, PA-09.
+- **Untested:** TK-05, PA-02, PA-04, PA-09.
 - **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06, PA-07, PA-10.

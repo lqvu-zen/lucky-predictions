@@ -17,7 +17,7 @@ builds six position-based models for fun — and then spends most of its effort
 
 ## What it does
 
-1. **Crawl** — pulls the latest results from the lottery site's `ajaxpro` API
+1. **Crawl** — pulls the latest results from the lottery site's results pages
    and stores them as JSONL, deduping by draw id.
 2. **Analyze** — frequency (all-time & recent), hot/cold numbers, and
    "days since last appearance" (overdue) stats.
@@ -259,11 +259,10 @@ training data grows.
 Draws (Vietnam time, encoded in `config.py`): **6/55 Tue/Thu/Sat 18:00**,
 **6/45 Wed/Fri/Sun 18:00**. A run after 18:00 catches that night's result.
 
-**The PC crawls; the cloud only deploys.** The lottery site returns `403` to
-GitHub Actions runner IPs, so a cloud crawl cannot work — the request itself is
-fine (the unrelated `vietvudanh/vietlott-data` project sends an identical POST
-and also crawls from its own machine, never from Actions). Don't "fix" the
-crawler in response to a 403.
+**The PC crawls; the cloud only deploys.** The lottery site returned `403` to
+GitHub Actions runner IPs while the same request worked from the PC, so the
+crawl stays on the PC. That was seen on the old site and is untested on the
+rebuilt one. Don't "fix" the crawler in response to a 403 there.
 
 **Local (Windows) — the only thing that crawls.**
 

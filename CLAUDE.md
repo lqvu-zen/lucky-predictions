@@ -50,8 +50,8 @@ Product keys are `power_655` and `power_645` everywhere (CLI args, `PRODUCTS` di
 
 Data flows one direction:
 
-- **`src/config.py`** — the single source of truth. The frozen `Product` dataclass holds each game's ajaxpro `url`, magic `key`, `array_rows`, number range, `main_count`, and draw schedule (`draw_days`, `draw_hour`, `next_draw_date()` on Vietnam time). `PRODUCTS` maps name → Product. Adding/changing a game happens only here.
-- **`src/crawler.py`** — POSTs to the `ashx` ajaxpro endpoint, which returns JSON wrapping an HTML table fragment (`value.HtmlContent`). `_parse_html` scrapes rows, `crawl()` merges deduping by draw `id`, sorts by `(date, id)`, rewrites the JSONL. The scraping is the fragile part most likely to break if the site changes.
+- **`src/config.py`** — the single source of truth. The frozen `Product` dataclass holds each game's results-page `url`, number range, `main_count`, and draw schedule (`draw_days`, `draw_hour`, `next_draw_date()` on Vietnam time). `PRODUCTS` maps name → Product. Adding/changing a game happens only here.
+- **`src/crawler.py`** — GETs each game's public results page (`?page=2` and up for older draws). `_parse_html` scrapes the table rows, `fetch_pages` raises if the first page has none, `crawl()` merges deduping by draw `id`, sorts by `(date, id)`, rewrites the JSONL. The scraping is the fragile part most likely to break if the site changes.
 - **`src/analyze.py`** — pure functions over loaded draws: `frequency`, `recent_frequency`, `hot_cold`, `days_since_last`, bundled by `summary()`.
 - **`src/ml/positional.py`** — sorts each draw ascending and trains one regressor per ordered position (`ridge` = scaled RidgeCV, `gb` = early-stopped boosting); `predict_next` mode-decodes an ascending ticket via `ml.decode`; `backtest` reports mean hits + bootstrap CI + per-position MAE. Needs numpy/scikit-learn.
 - **`src/ml/joint.py`** — pure-Python MLE of the grid `P(number k at position p)`; verifies it against the closed-form order-statistic law; `predict_next` blends it with that law at a CV-chosen strength (`proper.cv_grid`, which picks the law outright on real data) and takes the optimal ticket; `backtest` reports mean hits + CI. No heavy deps.
@@ -76,11 +76,10 @@ Stored draw record (one JSON object per line in `data/*.jsonl`):
 
 ## Automation: the PC crawls, the cloud only deploys
 
-**vietlott.vn blocks GitHub Actions runner IPs with a `403`.** The request itself
-is correct — the unrelated `vietvudanh/vietlott-data` project sends a byte-identical
-POST and also crawls from its own machine (a cron'd `bin/github_data.sh` that
-pushes data to GitHub), never from Actions. So this is a server-side IP block, not
-a bug; don't "fix" the crawler in response to a 403.
+**vietlott.vn blocked GitHub Actions runner IPs with a `403`.** The same request
+worked from the PC, so it was a server-side IP block, not a bug; don't "fix" the
+crawler in response to a 403 there. This was seen on the old site and is untested
+on the rebuilt one; the PC stays the only thing that crawls.
 
 The split that follows from that:
 

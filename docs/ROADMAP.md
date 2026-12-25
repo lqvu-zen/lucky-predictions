@@ -344,6 +344,12 @@ sharper measurement and better decision rules, not as a route to an edge.
 - [x] 35. **Several lines at once** — `src/portfolio.py`, `run.py portfolio`,
       dashboard card.
 
+## C. Data quality
+
+- [ ] 36. **Reject a crawled row with the wrong ball count** — a 6/55 row must
+      hold 7 numbers and a 6/45 row 6. Stored ids are never overwritten, so a
+      half-filled row would stay wrong for good.
+
 **Suggested order:** 18 → 14 → 20 → 21 (better metric, then a reference line,
 then a provably better decision rule, then better estimation), with 15 and 12
 as quick analytics wins alongside.
