@@ -358,6 +358,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   footer{margin-top:30px; text-align:center; color:var(--faint); font-size:12px}
   a{color:var(--cold); text-decoration:none}
 
+  button,input{font-family:inherit}
   .evin{width:56px; height:44px; padding:0 8px; border-radius:8px; border:1px solid var(--faint);
     background:var(--card); color:inherit; text-align:center; font-size:16px}
   .evbtn{height:44px; margin-left:8px; padding:0 16px; border-radius:8px; cursor:pointer;
@@ -379,6 +380,12 @@ HTML_TEMPLATE = r"""<!doctype html>
     .rank tr{display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--line)}
     .rank td{padding:8px 0; border:none}
     .rank td:last-child{flex:1}
+    .htab,.htab tbody{display:block}
+    .htab tr{display:grid; grid-template-columns:minmax(0,1fr) auto auto; border-bottom:1px solid var(--line)}
+    .htab tr:last-child{border-bottom:none}
+    .htab td{border-bottom:none}
+    .htab td:first-child{white-space:normal; overflow-wrap:anywhere}
+    .htab td:nth-child(2){grid-row:2; grid-column:1/-1; padding-top:0}
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -459,6 +466,7 @@ function ticketBalls(ticket, actual){
 
 const tabs = document.getElementById('tabs');
 const main = document.getElementById('main');
+const tableSizes = new ResizeObserver(()=>markScrollers());
 
 keys.forEach((k,idx)=>{
   const d = DATA[k];
@@ -579,15 +587,15 @@ keys.forEach((k,idx)=>{
       const k = h.actual.length;
       const rows = h.preds.map(pr=>{
         const isC = pr.model==='consensus';
-        return `<tr ${isC?'style="background:rgba(247,201,72,.14)"':''}>
-        <td><b${isC?' style="color:var(--gold)"':'' }>${pr.model}</b></td>
-        <td>${ticketBalls(pr.ticket, h.actual)}</td>
-        <td class="sc">${pr.pos}/${k}</td>
-        <td style="color:var(--muted)">${pr.hits} hits</td></tr>`;}).join('');
+        return `<tr role="row" ${isC?'style="background:rgba(247,201,72,.14)"':''}>
+        <td role="cell"><b${isC?' style="color:var(--gold)"':'' }>${pr.model}</b></td>
+        <td role="cell">${ticketBalls(pr.ticket, h.actual)}</td>
+        <td role="cell" class="sc">${pr.pos}/${k}</td>
+        <td role="cell" style="color:var(--muted)">${pr.hits} hits</td></tr>`;}).join('');
       return `<div class="hdraw">
         <div class="hhead"><span class="hdate">${h.date}</span>
           <span style="color:var(--faint);font-size:12px">actual</span>${balls(h.actual,null,true)}</div>
-        <table class="htab"><tbody>${rows}</tbody></table>
+        <table class="htab" role="table"><tbody role="rowgroup">${rows}</tbody></table>
       </div>`;
     }).join('');
     histCard = `
@@ -1064,17 +1072,25 @@ keys.forEach((k,idx)=>{
     w.className='tscroll';
     t.before(w);
     w.appendChild(t);
+    tableSizes.observe(w);
+    tableSizes.observe(t);
   });
   wireEvCalc(k);
   wireLines(k);
 });
 
-function markScrollers(k){
-  document.querySelectorAll(`#panel-${k} .tscroll, #panel-${k} .hscroll`).forEach(el=>{
+function scrollerName(el){
+  const title = [...el.closest('.card').querySelectorAll('h3')]
+    .filter(h=>h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  const draw = el.closest('.hdraw');
+  return title.textContent.trim() + (draw ? ` · ${draw.querySelector('.hdate').textContent}` : '');
+}
+function markScrollers(){
+  document.querySelectorAll('.panel.active .tscroll, .panel.active .hscroll').forEach(el=>{
     if(el.scrollWidth>el.clientWidth || el.scrollHeight>el.clientHeight){
       el.tabIndex=0;
       el.setAttribute('role','region');
-      el.setAttribute('aria-label', el.closest('.card').querySelector('h3').textContent.trim());
+      el.setAttribute('aria-label', scrollerName(el));
     } else {
       ['tabindex','role','aria-label'].forEach(a=>el.removeAttribute(a));
     }
@@ -1158,7 +1174,6 @@ function wireLines(k){
       <td class="sc" style="color:var(--hot);white-space:nowrap">${Math.round(-r.net_ev).toLocaleString('en-US')} VND</td>
       <td class="sc">${(100*r.p_any).toFixed(3)}%</td>
       <td class="sc">${r.winning_lines.toFixed(2)}</td></tr>`).join('');
-    markScrollers(k);
   }
 
   box.addEventListener('input', show);
@@ -1257,9 +1272,9 @@ function activate(k){
     t.setAttribute('aria-pressed', String(keys[i]===k));
   });
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+k));
-  drawChart(k); drawBankroll(k); drawTrend(k); drawOverfit(k); markScrollers(k);
+  drawChart(k); drawBankroll(k); drawTrend(k); drawOverfit(k);
 }
-window.addEventListener('load',()=>{drawChart(keys[0]); drawBankroll(keys[0]); drawTrend(keys[0]); drawOverfit(keys[0]); markScrollers(keys[0]);});
+window.addEventListener('load',()=>{drawChart(keys[0]); drawBankroll(keys[0]); drawTrend(keys[0]); drawOverfit(keys[0]);});
 </script>
 </body>
 </html>

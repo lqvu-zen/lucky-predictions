@@ -65,9 +65,11 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **PA-04** A push of new data publishes the site; the cloud commits nothing. | A | **untested** |
 | **PA-05** Crawl, analyze and the dashboard build work without the `ml` extra. | CLI | `tests/test_evalue.py::test_it_runs_without_the_ml_extra` (the betting summary only), `tests/test_report.py::test_the_daily_report_builds_without_the_ml_extra` (the daily report) |
 | **PA-06** The daily run's pull succeeds, and keeps the edit, when a tracked file has an uncommitted change. | A | `tests/test_daily_bat.py::test_pull_succeeds_with_an_uncommitted_tracked_edit` (the pull command only) |
-| **PA-07** The page never scrolls sideways from 320px up; wide tables scroll inside their card. | W | **untested** |
+| **PA-07** The page never scrolls sideways from 320px up; wide tables scroll inside their card, and each past prediction shows its score without a sideways scroll. | W | `tests/test_dashboard.py::test_a_phone_history_row_puts_the_ticket_under_the_score` (the template's phone layout only; the widths are checked in a browser) |
 | **PA-08** Text is at least 12px and secondary text reaches 4.5:1 contrast. | W | `tests/test_dashboard.py::test_no_text_is_smaller_than_12px`, `tests/test_dashboard.py::test_secondary_text_is_readable_on_a_card` |
 | **PA-09** Each section is reachable from the section bar, and a dropped card drops its link. | W | **untested** |
+| **PA-10** Each scrolling table region has its own name matching what it holds, and is reachable by keyboard, also after a resize or a tab change. | W | `tests/test_dashboard.py::test_scrolling_tables_are_named_again_when_their_size_changes` (the observer only; the names are checked in a browser) |
+| **PA-11** Tabs, inputs and buttons use the page's body font. | W | `tests/test_dashboard.py::test_controls_use_the_page_font` |
 
 ## Escapes
 
@@ -85,5 +87,5 @@ A process rule broken by a session (not a bug in the product) gets one line here
 
 ## Untested: backlog
 
-- **Untested:** DA-02, TK-05, PA-02, PA-04, PA-07, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06.
+- **Untested:** DA-02, TK-05, PA-02, PA-04, PA-09.
+- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06, PA-07, PA-10.

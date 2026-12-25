@@ -68,7 +68,7 @@ A playful but sober data page: dark ground, one gold accent, and a standing remi
 
 ## Layout
 
-Content at most 1080px wide, a 12-column card grid with 16px gaps; below 820px cards go full width, card and page side padding is `spacing.md`, the hero is compact (`spacing.md` padding, 40px logo, 24px title, `rounded.md` disclaimer, shown in full), and the heatmap has 7 columns. The page never scrolls sideways; wide tables scroll inside their card. Controls and section links are 44px high.
+Content at most 1080px wide, a 12-column card grid with 16px gaps; below 820px cards go full width, card and page side padding is `spacing.md`, the hero is compact (`spacing.md` padding, 40px logo, 24px title, `rounded.md` disclaimer, shown in full), and the heatmap has 7 columns. A past-predictions row is two lines there, name, score and hits above the ticket. The page never scrolls sideways; wide tables scroll inside their card. Controls and section links are 44px high.
 
 ## Elevation & Depth
 
