@@ -18,7 +18,7 @@ REM PYTHONUNBUFFERED makes Python flush immediately through the pipe, so the
 REM step banners appear as they happen instead of all at once at the end.
 REM --extra ml pulls in numpy/scikit-learn so the predict->score loop runs
 set PYTHONUNBUFFERED=1
-powershell -NoProfile -Command "uv run --extra ml python run.py daily 2>&1 | Tee-Object -Append -FilePath 'logs\daily.log'"
+powershell -NoProfile -Command "cmd /c 'uv run --extra ml python run.py daily 2>&1' | Tee-Object -Append -FilePath 'logs\daily.log'"
 
 REM Publish: commit new draws + predictions and push so the live site updates.
 REM (Your Vietnam IP crawls fine; GitHub's runners are blocked, so we push

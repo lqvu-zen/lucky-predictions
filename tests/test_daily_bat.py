@@ -2,7 +2,9 @@ import os
 import pathlib
 import re
 import shlex
+import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -56,3 +58,43 @@ def test_pull_succeeds_with_an_uncommitted_tracked_edit(tmp_path, git_env):
     assert (pc / "code.txt").read_text(encoding="utf-8") == "from elsewhere\n"
     assert (pc / "draws.jsonl").read_text(encoding="utf-8") == "new draw\n"
     assert (pc / "status.md").read_text(encoding="utf-8") == "uncommitted edit\n"
+
+
+def _daily_run_line():
+    script = DAILY_BAT.read_text(encoding="utf-8")
+    lines = re.findall(r"^.*\brun\.py daily\b.*$", script, re.MULTILINE)
+    assert len(lines) == 1
+    return lines[0]
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" or shutil.which("powershell") is None,
+    reason="needs Windows PowerShell",
+)
+def test_error_output_reaches_the_screen_and_the_log_as_plain_text(tmp_path):
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "uv.bat").write_text(
+        "@echo off\necho args %*\necho first problem 1>&2\necho second problem 1>&2\necho done\n",
+        encoding="ascii",
+    )
+    (tmp_path / "step.bat").write_text(f"@echo off\n{_daily_run_line()}\n", encoding="ascii")
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+
+    screen = subprocess.run(
+        ["cmd", "/c", "step.bat"],
+        cwd=tmp_path,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=60,
+    ).stdout.decode("ascii")
+
+    expected = [
+        "args run --extra ml python run.py daily",
+        "first problem",
+        "second problem",
+        "done",
+    ]
+    log = (tmp_path / "logs" / "daily.log").read_bytes().decode("utf-16")
+    assert [line.rstrip() for line in log.splitlines()] == expected
+    assert [line.rstrip() for line in screen.splitlines()] == expected

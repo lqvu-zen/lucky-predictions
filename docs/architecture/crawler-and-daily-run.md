@@ -26,7 +26,9 @@ None: nothing here repeats. A new game is one entry in [`PRODUCTS`](../../src/co
 - **The workflow redeploys only on `data/**` and `predictions/**`.** A dashboard change pushed alone is not published until the next data push or a manual run.
 - **The site's HTML is the fragile part.** `tests/test_crawler.py` parses a sample, not the live page.
 - **An uncommitted edit that overlaps an incoming change is left conflicted.** The pull still exits 0 and the edit stays in `git stash list`. Until it is resolved, later daily commits fail while the log can still say pushed.
+- **`cmd` merges stderr in `daily.bat`, not PowerShell.** Windows PowerShell 5.1 wraps a native program's stderr in error records when it applies `2>&1` itself.
 
 ## Flagged / unverified
 
 - The header comment of `.github/workflows/daily.yml` says the cloud crawls and commits data; its steps do not.
+- `logs/daily.log` mixes single-byte text from `cmd` with UTF-16 from `Tee-Object`, and Python's non-ASCII is garbled in it.

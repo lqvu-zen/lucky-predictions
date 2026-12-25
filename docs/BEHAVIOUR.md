@@ -70,6 +70,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **PA-09** Each section is reachable from the section bar, and a dropped card drops its link. | W | **untested** |
 | **PA-10** Each scrolling table region has its own name matching what it holds, and is reachable by keyboard, also after a resize or a tab change. | W | `tests/test_dashboard.py::test_scrolling_tables_are_named_again_when_their_size_changes` (the observer only; the names are checked in a browser) |
 | **PA-11** Tabs, inputs and buttons use the page's body font. | W | `tests/test_dashboard.py::test_controls_use_the_page_font` |
+| **PA-12** The daily run's output and error lines appear as plain text, live on screen and in logs/daily.log. | A | `tests/test_daily_bat.py::test_error_output_reaches_the_screen_and_the_log_as_plain_text` (Windows only, skipped on CI; live output is untested) |
 
 ## Escapes
 
@@ -80,6 +81,7 @@ Every bug found after a release gets one line here, in the same change as its fi
 - No issue (live, 2026-12-24): "Most overdue" counted from the machine's date, one day short on a UTC runner between 00:00 and 07:00 Vietnam time; should have been caught by an ST-01 test with a clock on which the machine's date and the Vietnam date differ; added `tests/test_stats.py::test_dashboard_overdue_counts_from_the_vietnam_date` and `::test_analyze_and_daily_report_overdue_count_from_the_vietnam_date`.
 - No issue (live, 2026-12-25): a line in `predictions/ledger.jsonl` that is valid JSON but not an object stopped the daily run before the report and the page; should have been caught by a PA-03 test with such a line, since the ledger case covered only a line that is not JSON; added `tests/test_report.py::test_a_ledger_line_that_is_not_an_object_does_not_stop_the_daily_run` and `::test_a_daily_run_that_scores_keeps_a_ledger_line_that_is_not_an_object`.
 - No issue (live, 2026-12-25): vietlott.vn was rebuilt, so both games' crawls returned 404; no offline test can see the site change, and the daily run's own "skipped" message is what caught it; added `tests/test_crawler.py::test_each_game_is_read_from_its_own_results_page`, `::test_the_first_two_pages_are_the_newest_draws` and `::test_a_crawl_keeps_stored_draws_and_adds_only_unseen_ones_in_order`, which pin the new pages, and `::test_an_empty_first_page_is_an_error_and_leaves_the_stored_file_alone`, so a page that changes again without a 404 is reported too.
+- No issue (live, 2026-12-25): `daily.bat` let PowerShell merge stderr, so the first error line was wrapped in a NativeCommandError block on screen and in the log; should have been caught by a test running that line with a program that writes to stderr; added PA-12 and `tests/test_daily_bat.py::test_error_output_reaches_the_screen_and_the_log_as_plain_text`.
 
 ## Harness escapes
 
@@ -90,4 +92,4 @@ A process rule broken by a session (not a bug in the product) gets one line here
 ## Untested: backlog
 
 - **Untested:** TK-05, PA-02, PA-04, PA-09.
-- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06, PA-07, PA-10.
+- **Guarded in part:** DA-01, DA-03, ST-01, ST-04, ST-05, ST-08, ST-09, TK-02, TK-03, TK-04, TK-06, PA-01, PA-03, PA-05, PA-06, PA-07, PA-10, PA-12.
