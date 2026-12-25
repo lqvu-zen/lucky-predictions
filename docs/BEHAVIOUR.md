@@ -71,7 +71,7 @@ Each entry is one line the user would recognise, **every surface** it appears on
 | **PA-09** Each section is reachable from the section bar, and a dropped card drops its link. | W | **untested** |
 | **PA-10** Each scrolling table region has its own name matching what it holds, and is reachable by keyboard, also after a resize or a tab change. | W | `tests/test_dashboard.py::test_scrolling_tables_are_named_again_when_their_size_changes` (the observer only; the names are checked in a browser) |
 | **PA-11** Tabs, inputs and buttons use the page's body font. | W | `tests/test_dashboard.py::test_controls_use_the_page_font` |
-| **PA-12** The daily run's output and error lines appear as plain text, live on screen and in logs/daily.log. | A | `tests/test_daily_bat.py::test_error_output_reaches_the_screen_and_the_log_as_plain_text` (Windows only, skipped on CI; live output is untested) |
+| **PA-12** The daily run's output and error lines appear as plain text, live on screen and in logs/daily.log, which is UTF-8 throughout. | A | `tests/test_daily_bat.py::test_error_output_reaches_the_screen_and_the_log_as_plain_text`, `::test_every_line_of_the_log_is_utf8` (Windows only, skipped on CI; live output is untested) |
 
 ## Escapes
 
@@ -83,6 +83,7 @@ Every bug found after a release gets one line here, in the same change as its fi
 - No issue (live, 2026-12-25): a line in `predictions/ledger.jsonl` that is valid JSON but not an object stopped the daily run before the report and the page; should have been caught by a PA-03 test with such a line, since the ledger case covered only a line that is not JSON; added `tests/test_report.py::test_a_ledger_line_that_is_not_an_object_does_not_stop_the_daily_run` and `::test_a_daily_run_that_scores_keeps_a_ledger_line_that_is_not_an_object`.
 - No issue (live, 2026-12-25): vietlott.vn was rebuilt, so both games' crawls returned 404; no offline test can see the site change, and the daily run's own "skipped" message is what caught it; added `tests/test_crawler.py::test_each_game_is_read_from_its_own_results_page`, `::test_the_first_two_pages_are_the_newest_draws` and `::test_a_crawl_keeps_stored_draws_and_adds_only_unseen_ones_in_order`, which pin the new pages, and `::test_an_empty_first_page_is_an_error_and_leaves_the_stored_file_alone`, so a page that changes again without a 404 is reported too.
 - No issue (live, 2026-12-25): `daily.bat` let PowerShell merge stderr, so the first error line was wrapped in a NativeCommandError block on screen and in the log; should have been caught by a test running that line with a program that writes to stderr; added PA-12 and `tests/test_daily_bat.py::test_error_output_reaches_the_screen_and_the_log_as_plain_text`.
+- No issue (live, 2026-12-25): `daily.bat` let `Tee-Object` append UTF-16 to a log `cmd` writes in single bytes, and read Python's UTF-8 in the console's code page, so text searches missed lines; should have been caught by a PA-12 test reading the whole log as one encoding; added `tests/test_daily_bat.py::test_every_line_of_the_log_is_utf8`.
 
 ## Harness escapes
 
